@@ -1,0 +1,290 @@
+/* Shared accessible styles for the role-based authentication screen. */
+:root {
+  color-scheme: light;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: #202638;
+  background: #f3f5fa;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  min-height: 100vh;
+  margin: 0;
+  padding: 2rem 1rem;
+  display: grid;
+  place-items: center;
+}
+
+.auth-card {
+  width: min(100%, 34rem);
+  padding: clamp(1.25rem, 5vw, 2.5rem);
+  background: #fff;
+  border-radius: 1rem;
+  box-shadow: 0 1rem 2.5rem rgb(28 39 70 / 12%);
+}
+
+h1 { margin-top: 0; color: #1e4fa0; }
+h2 { font-size: 1.15rem; }
+.muted { color: #586174; }
+
+.role-list, .mode-toggle {
+  display: flex;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+button, input, select {
+  font: inherit;
+}
+
+button {
+  min-height: 2.75rem;
+  padding: 0.6rem 1rem;
+  border: 0;
+  border-radius: 0.5rem;
+  cursor: pointer;
+}
+
+button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible {
+  outline: 3px solid #f4a300;
+  outline-offset: 3px;
+}
+
+.role-button, .mode-button {
+  flex: 1 1 8rem;
+  color: #fff;
+  font-weight: 700;
+}
+
+[data-role="student"] { background: #6a3fb5; }
+[data-role="warden"] { background: #2e7d39; }
+[data-role="admin"] { background: #1e4fa0; }
+
+.mode-button {
+  color: #30394c;
+  background: #e8ecf4;
+}
+
+.mode-button[aria-pressed="true"] { background: #d5deef; }
+
+form { margin-top: 1.25rem; }
+.field { margin: 1rem 0; }
+
+label {
+  display: block;
+  margin-bottom: 0.35rem;
+  font-weight: 650;
+}
+
+input, select {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid #aeb6c5;
+  border-radius: 0.4rem;
+  background: #fff;
+}
+
+.submit-button {
+  width: 100%;
+  margin-top: 0.5rem;
+  color: #fff;
+  background: #1e4fa0;
+  font-weight: 700;
+}
+
+.link-button {
+  margin-top: 0.75rem;
+  padding: 0.25rem 0;
+  color: #1e4fa0;
+  background: transparent;
+  text-decoration: underline;
+}
+
+.message { min-height: 1.5rem; margin-top: 0.8rem; }
+.message[data-kind="error"] { color: #a32020; }
+.message[data-kind="success"] { color: #216b32; }
+.error-text { display: block; min-height: 1.25rem; color: #a32020; font-size: 0.9rem; }
+[hidden] { display: none !important; }
+
+@media (max-width: 24rem) {
+  body { padding: 0.5rem; }
+  .auth-card { border-radius: 0.5rem; }
+}
+
+.dashboard-body {
+  display: block;
+  padding: 1.5rem 1rem;
+}
+
+.dashboard {
+  width: min(100%, 70rem);
+  margin: 0 auto;
+}
+
+.dashboard-header, .section-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.dashboard-header h1 { margin-bottom: 0.3rem; }
+.eyebrow { margin-bottom: 0.3rem; color: #6a3fb5; font-weight: 700; }
+
+.student-nav {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin: 1.25rem 0;
+}
+
+.student-nav button, .secondary-button {
+  color: #38275a;
+  background: #e9e2f5;
+  font-weight: 650;
+}
+
+.dashboard-section {
+  margin: 1rem 0;
+  padding: clamp(1rem, 3vw, 1.75rem);
+  border: 1px solid #e0e4ec;
+  border-radius: 0.75rem;
+  background: #fff;
+  box-shadow: 0 0.5rem 1.5rem rgb(28 39 70 / 6%);
+}
+
+.dashboard-section h2 { margin-top: 0; }
+.dashboard-section form { max-width: 42rem; }
+.dashboard-section textarea {
+  width: 100%;
+  padding: 0.7rem;
+  border: 1px solid #aeb6c5;
+  border-radius: 0.4rem;
+  font: inherit;
+}
+
+.primary-button {
+  min-height: 2.75rem;
+  padding: 0.6rem 1rem;
+  border: 0;
+  border-radius: 0.5rem;
+  color: #fff;
+  background: #6a3fb5;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.primary-button:focus-visible, .secondary-button:focus-visible, .student-nav button:focus-visible {
+  outline: 3px solid #f4a300;
+  outline-offset: 3px;
+}
+
+.profile-grid, .record-details {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: 0.8rem;
+}
+
+.profile-grid > div, .record-details > div {
+  min-width: 0;
+  padding: 0.8rem;
+  border-radius: 0.45rem;
+  background: #f5f6fa;
+}
+
+dt { color: #586174; font-size: 0.9rem; }
+dd { margin: 0.25rem 0 0; overflow-wrap: anywhere; }
+.banner, .inline-message { min-height: 1.5rem; }
+.banner[data-kind="error"], .inline-message[data-kind="error"] { color: #a32020; }
+.banner[data-kind="success"], .inline-message[data-kind="success"] { color: #216b32; }
+
+.record-list { display: grid; gap: 0.8rem; }
+.record-card {
+  padding: 1rem;
+  border: 1px solid #e0e4ec;
+  border-radius: 0.6rem;
+}
+
+.record-card h3 { margin-top: 0; }
+.record-card a { display: inline-block; margin-top: 0.6rem; color: #1e4fa0; }
+.rating-form { margin-top: 1rem; }
+.rating-form textarea { display: block; margin: 0.75rem 0; }
+.qr-reader { max-width: 30rem; margin-top: 1rem; }
+
+@media (max-width: 38rem) {
+  .dashboard-header { align-items: flex-start; }
+  .student-nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .student-nav button { min-height: 3.25rem; }
+  .dashboard-body { padding: 0.75rem; }
+}
+
+.warden-eyebrow { color: #2e7d39; }
+.compact-form, .edit-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  align-items: end;
+  gap: 0 0.9rem;
+  max-width: 56rem;
+  margin: 1rem 0 2rem;
+  padding: 1rem;
+  border: 1px solid #e0e4ec;
+  border-radius: 0.6rem;
+  background: #f9fafc;
+}
+
+.compact-form h3 { grid-column: 1 / -1; margin: 0; }
+.compact-form .field, .edit-form .field { margin: 0.6rem 0; }
+.inline-form {
+  display: flex;
+  align-items: end;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.inline-form .field { min-width: min(100%, 12rem); }
+.danger-button {
+  min-height: 2.75rem;
+  margin-top: 0.6rem;
+  padding: 0.6rem 1rem;
+  border: 0;
+  border-radius: 0.5rem;
+  color: #fff;
+  background: #a32020;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.decision-form textarea {
+  display: block;
+  width: 100%;
+  margin: 0.5rem 0;
+  padding: 0.65rem;
+  border: 1px solid #aeb6c5;
+  border-radius: 0.4rem;
+  font: inherit;
+}
+
+.decision-buttons { display: flex; gap: 0.6rem; }
+.activity-summary { margin-top: 1rem; }
+.qr-result { margin-top: 1.25rem; }
+.qr-result img { display: block; width: min(100%, 20rem); height: auto; }
+
+.admin-eyebrow { color: #1e4fa0; }
+.alert-banner {
+  position: sticky;
+  top: 0.5rem;
+  z-index: 5;
+  margin-bottom: 0.8rem;
+  padding: 0.8rem 1rem;
+  border: 1px solid #d5deef;
+  border-radius: 0.5rem;
+  background: #eef4ff;
+}
+
+.alert-banner[hidden] { display: none; }
+.alert-banner[data-kind="error"] { color: #8d1717; border-color: #e7b6b6; background: #fff1f1; }
+.alert-banner[data-kind="notice"] { color: #263d65; }

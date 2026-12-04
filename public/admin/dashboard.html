@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Admin Dashboard | Smart Hostel</title>
+    <link rel="stylesheet" href="/css/style.css">
+  </head>
+  <body class="dashboard-body">
+    <main class="dashboard">
+      <header class="dashboard-header">
+        <div>
+          <p class="eyebrow admin-eyebrow">Smart Hostel Management</p>
+          <h1>Admin Dashboard</h1>
+          <p id="welcome" class="muted">Loading your profile...</p>
+        </div>
+        <button id="logout" class="secondary-button" type="button">Log out</button>
+      </header>
+
+      <nav class="student-nav" aria-label="Admin features">
+        <button type="button" data-section="admin-profile">My profile</button>
+        <button type="button" data-section="wardens-section">Wardens</button>
+        <button type="button" data-section="students-section">Students</button>
+        <button type="button" data-section="attendance-section">Attendance</button>
+        <button type="button" data-section="complaints-section">Complaints</button>
+        <button type="button" data-section="food-reviews-section">Food reviews</button>
+        <button type="button" data-section="leaves-section">Leave requests</button>
+      </nav>
+
+      <p class="banner" id="page-message" role="status" aria-live="polite"></p>
+
+      <section id="admin-profile" class="dashboard-section" aria-labelledby="profile-heading">
+        <h2 id="profile-heading">My profile</h2>
+        <div id="profile-details" class="profile-grid"></div>
+      </section>
+
+      <section id="wardens-section" class="dashboard-section" aria-labelledby="wardens-heading" hidden>
+        <h2 id="wardens-heading">Warden management</h2>
+        <form id="add-warden-form" class="compact-form">
+          <h3>Add a warden</h3>
+          <div class="field"><label for="warden-name">Name</label><input id="warden-name" name="name" maxlength="100" required></div>
+          <div class="field"><label for="warden-email">Email</label><input id="warden-email" name="email" type="email" maxlength="120" required></div>
+          <div class="field"><label for="warden-phone">Phone</label><input id="warden-phone" name="phone" type="tel" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" required></div>
+          <p class="muted">Password remains unset until the warden registers.</p>
+          <button class="primary-button" type="submit">Add warden</button>
+        </form>
+        <div id="warden-list" class="record-list"></div>
+      </section>
+
+      <section id="students-section" class="dashboard-section" aria-labelledby="students-heading" hidden>
+        <h2 id="students-heading">Student management</h2>
+        <form id="add-student-form" class="compact-form">
+          <h3>Add a student to the hostel list</h3>
+          <div class="field"><label for="student-register">Register number</label><input id="student-register" name="register_number" maxlength="20" required></div>
+          <div class="field"><label for="student-first">First name</label><input id="student-first" name="first_name" maxlength="50" required></div>
+          <div class="field"><label for="student-last">Last name</label><input id="student-last" name="last_name" maxlength="50" required></div>
+          <div class="field"><label for="student-department">Department</label><input id="student-department" name="department" maxlength="60" required></div>
+          <div class="field">
+            <label for="student-year">Year of study</label>
+            <select id="student-year" name="year_of_study" required><option value="">Choose year</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option></select>
+          </div>
+          <div class="field"><label for="student-phone">Phone</label><input id="student-phone" name="phone" type="tel" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" required></div>
+          <div class="field"><label for="student-parent-phone">Parent contact</label><input id="student-parent-phone" name="parent_contact" type="tel" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" required></div>
+          <div class="field"><label for="student-room">Room</label><select id="student-room" name="room_id" required></select></div>
+          <p class="muted">Student password remains unset until registration.</p>
+          <button class="primary-button" type="submit">Add student</button>
+        </form>
+        <div id="student-list" class="record-list"></div>
+      </section>
+
+      <section id="attendance-section" class="dashboard-section" aria-labelledby="attendance-heading" hidden>
+        <h2 id="attendance-heading">Attendance monitoring</h2>
+        <form id="attendance-filter" class="inline-form">
+          <div class="field"><label for="attendance-date">Date</label><input id="attendance-date" name="date" type="date"></div>
+          <button class="primary-button" type="submit">Filter</button>
+          <button class="secondary-button" id="all-attendance" type="button">All recent</button>
+        </form>
+        <div id="attendance-list" class="record-list"></div>
+      </section>
+
+      <section id="complaints-section" class="dashboard-section" aria-labelledby="complaints-heading" hidden>
+        <h2 id="complaints-heading">Complaint monitoring</h2>
+        <form id="complaint-filter" class="inline-form">
+          <div class="field">
+            <label for="complaint-status">Status</label>
+            <select id="complaint-status" name="status"><option value="">All statuses</option><option>Pending</option><option>In Progress</option><option>Resolved</option></select>
+          </div>
+          <div class="field">
+            <label for="complaint-category">Category</label>
+            <select id="complaint-category" name="category"><option value="">All categories</option><option>Room</option><option>Water</option><option>Electricity</option><option>Cleanliness</option><option>Food</option><option>Other</option></select>
+          </div>
+          <button class="primary-button" type="submit">Filter</button>
+        </form>
+        <div id="admin-complaint-list" class="record-list"></div>
+      </section>
+
+      <section id="food-reviews-section" class="dashboard-section" aria-labelledby="food-heading" hidden>
+        <h2 id="food-heading">Food review monitoring</h2>
+        <form id="food-filter" class="inline-form">
+          <div class="field">
+            <label for="food-meal-filter">Meal</label>
+            <select id="food-meal-filter" name="meal_type"><option value="">All meals</option><option>Breakfast</option><option>Lunch</option><option>Dinner</option></select>
+          </div>
+          <div class="field"><label for="food-date-filter">Date</label><input id="food-date-filter" name="date" type="date"></div>
+          <button class="primary-button" type="submit">Filter</button>
+        </form>
+        <div id="admin-food-list" class="record-list"></div>
+      </section>
+
+      <section id="leaves-section" class="dashboard-section" aria-labelledby="leaves-heading" hidden>
+        <h2 id="leaves-heading">Leave request monitoring</h2>
+        <form id="leave-filter" class="inline-form">
+          <div class="field">
+            <label for="leave-status-filter">Status</label>
+            <select id="leave-status-filter" name="status"><option value="">All statuses</option><option>Pending</option><option>Approved</option><option>Rejected</option></select>
+          </div>
+          <button class="primary-button" type="submit">Filter</button>
+        </form>
+        <div id="admin-leave-list" class="record-list"></div>
+      </section>
+    </main>
+    <script src="/js/api.js"></script>
+    <script src="/js/admin.js"></script>
+  </body>
+</html>

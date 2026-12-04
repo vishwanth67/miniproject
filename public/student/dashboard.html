@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Student Dashboard | Smart Hostel</title>
+    <link rel="stylesheet" href="/css/style.css">
+  </head>
+  <body class="dashboard-body" data-alert-role="student">
+    <main class="dashboard">
+      <header class="dashboard-header">
+        <div>
+          <p class="eyebrow">Smart Hostel Management</p>
+          <h1>Student Dashboard</h1>
+          <p id="welcome" class="muted">Loading your profile...</p>
+        </div>
+        <button id="logout" class="secondary-button" type="button">Log out</button>
+      </header>
+
+      <nav class="student-nav" aria-label="Student features">
+        <button type="button" data-section="profile-section">My profile</button>
+        <button type="button" data-section="complaint-section">Raise a complaint</button>
+        <button type="button" data-section="attendance-section">Mark attendance</button>
+        <button type="button" data-section="food-section">Review food</button>
+        <button type="button" data-section="leave-section">Apply for leave</button>
+        <button type="button" data-section="complaint-status-section">Complaint status</button>
+        <button type="button" data-section="leave-status-section">Leave status</button>
+      </nav>
+
+      <p class="banner" id="page-message" role="status" aria-live="polite"></p>
+
+      <section id="profile-section" class="dashboard-section" aria-labelledby="profile-heading">
+        <h2 id="profile-heading">My profile</h2>
+        <dl id="profile-details" class="profile-grid">
+          <div><dt>Profile</dt><dd>Loading...</dd></div>
+        </dl>
+      </section>
+
+      <section id="complaint-section" class="dashboard-section" aria-labelledby="complaint-heading" hidden>
+        <h2 id="complaint-heading">Raise a complaint</h2>
+        <p class="muted">Describe the issue clearly. Attach an optional image (up to 2 MB).</p>
+        <form id="complaint-form">
+          <div class="field">
+            <label for="complaint-category">Category</label>
+            <select id="complaint-category" name="category" required>
+              <option value="">Choose category</option>
+              <option>Room</option><option>Water</option><option>Electricity</option>
+              <option>Cleanliness</option><option>Food</option><option>Other</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="complaint-description">Description</label>
+            <textarea id="complaint-description" name="description" rows="5" maxlength="5000" required></textarea>
+          </div>
+          <div class="field">
+            <label for="complaint-image">Image (optional)</label>
+            <input id="complaint-image" name="image" type="file" accept="image/jpeg,image/png,image/gif,image/webp">
+          </div>
+          <button class="primary-button" type="submit">Submit complaint</button>
+        </form>
+      </section>
+
+      <section id="attendance-section" class="dashboard-section" aria-labelledby="attendance-heading" hidden>
+        <h2 id="attendance-heading">Mark attendance</h2>
+        <p class="muted">Scan the active attendance QR and allow location access when your browser asks.</p>
+        <p class="muted">Camera and GPS need HTTPS, except when testing on localhost.</p>
+        <button id="start-attendance-scan" class="primary-button" type="button">Scan attendance QR</button>
+        <div id="attendance-reader" class="qr-reader" hidden></div>
+        <p id="attendance-message" class="inline-message" role="status" aria-live="polite"></p>
+      </section>
+
+      <section id="food-section" class="dashboard-section" aria-labelledby="food-heading" hidden>
+        <h2 id="food-heading">Review food</h2>
+        <p class="muted">Scan the active meal QR code to submit one review for that meal today.</p>
+        <button id="start-food-scan" class="primary-button" type="button">Scan food QR</button>
+        <div id="food-reader" class="qr-reader" hidden></div>
+        <p id="food-scan-message" class="inline-message" role="status" aria-live="polite"></p>
+        <form id="food-form" hidden>
+          <p id="food-meal" class="muted"></p>
+          <div class="field">
+            <label for="food-item">Food item</label>
+            <input id="food-item" name="food_item" maxlength="100" required>
+          </div>
+          <div class="field">
+            <label for="food-rating">Rating</label>
+            <select id="food-rating" name="rating" required>
+              <option value="">Choose rating</option>
+              <option value="1">1 - Poor</option><option value="2">2 - Fair</option>
+              <option value="3">3 - Good</option><option value="4">4 - Very good</option>
+              <option value="5">5 - Excellent</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="food-comments">Comments (optional)</label>
+            <textarea id="food-comments" name="comments" rows="3" maxlength="2000"></textarea>
+          </div>
+          <button class="primary-button" type="submit">Submit food review</button>
+        </form>
+        <h3>My food reviews</h3>
+        <div id="food-review-list" class="record-list"></div>
+      </section>
+
+      <section id="leave-section" class="dashboard-section" aria-labelledby="leave-heading" hidden>
+        <h2 id="leave-heading">Apply for leave</h2>
+        <form id="leave-form">
+          <div class="field">
+            <label for="leave-reason">Reason</label>
+            <textarea id="leave-reason" name="reason" rows="4" maxlength="255" required></textarea>
+          </div>
+          <div class="field">
+            <label for="leave-destination">Destination</label>
+            <input id="leave-destination" name="destination" maxlength="120" required>
+          </div>
+          <div class="field">
+            <label for="leave-departure">Departure</label>
+            <input id="leave-departure" name="departure_time" type="datetime-local" required>
+          </div>
+          <div class="field">
+            <label for="leave-return">Expected return</label>
+            <input id="leave-return" name="expected_return" type="datetime-local" required>
+          </div>
+          <button class="primary-button" type="submit">Submit leave request</button>
+        </form>
+      </section>
+
+      <section id="complaint-status-section" class="dashboard-section" aria-labelledby="complaint-status-heading" hidden>
+        <div class="section-title-row">
+          <h2 id="complaint-status-heading">Complaint status</h2>
+          <button class="secondary-button" id="refresh-complaints" type="button">Refresh</button>
+        </div>
+        <div id="complaint-list" class="record-list"></div>
+      </section>
+
+      <section id="leave-status-section" class="dashboard-section" aria-labelledby="leave-status-heading" hidden>
+        <div class="section-title-row">
+          <h2 id="leave-status-heading">Leave status</h2>
+          <button class="secondary-button" id="refresh-leaves" type="button">Refresh</button>
+        </div>
+        <div id="leave-list" class="record-list"></div>
+      </section>
+    </main>
+
+    <script src="/js/api.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+    <script src="/js/student.js"></script>
+    <script src="/js/alerts.js"></script>
+  </body>
+</html>

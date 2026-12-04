@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Warden Dashboard | Smart Hostel</title>
+    <link rel="stylesheet" href="/css/style.css">
+  </head>
+  <body class="dashboard-body" data-alert-role="warden">
+    <main class="dashboard">
+      <header class="dashboard-header">
+        <div>
+          <p class="eyebrow warden-eyebrow">Smart Hostel Management</p>
+          <h1>Warden Dashboard</h1>
+          <p id="welcome" class="muted">Loading your profile...</p>
+        </div>
+        <button id="logout" class="secondary-button" type="button">Log out</button>
+      </header>
+
+      <nav class="student-nav" aria-label="Warden features">
+        <button type="button" data-section="warden-profile">My profile</button>
+        <button type="button" data-section="rooms-section">Rooms</button>
+        <button type="button" data-section="students-section">Students</button>
+        <button type="button" data-section="attendance-section">Attendance</button>
+        <button type="button" data-section="qr-section">Generate QR</button>
+        <button type="button" data-section="complaints-section">Complaints</button>
+        <button type="button" data-section="ratings-section">Ratings</button>
+        <button type="button" data-section="food-reviews-section">Food reviews</button>
+        <button type="button" data-section="leaves-section">Leave requests</button>
+      </nav>
+
+      <p class="banner" id="page-message" role="status" aria-live="polite"></p>
+
+      <section id="warden-profile" class="dashboard-section" aria-labelledby="profile-heading">
+        <h2 id="profile-heading">My profile</h2>
+        <div id="profile-details" class="profile-grid"></div>
+      </section>
+
+      <section id="rooms-section" class="dashboard-section" aria-labelledby="rooms-heading" hidden>
+        <h2 id="rooms-heading">Room management</h2>
+        <form id="room-form" class="compact-form">
+          <h3>Add a room</h3>
+          <div class="field"><label for="new-room-number">Room number</label><input id="new-room-number" name="room_number" maxlength="10" required></div>
+          <div class="field"><label for="new-room-block">Block</label><input id="new-room-block" name="block" maxlength="30" required></div>
+          <div class="field"><label for="new-room-capacity">Capacity</label><input id="new-room-capacity" name="capacity" type="number" min="1" max="255" required></div>
+          <div class="field">
+            <label for="new-room-status">Status</label>
+            <select id="new-room-status" name="status"><option>Available</option><option>Maintenance</option></select>
+          </div>
+          <button class="primary-button" type="submit">Add room</button>
+        </form>
+        <h3>Rooms</h3>
+        <div id="room-list" class="record-list"></div>
+      </section>
+
+      <section id="students-section" class="dashboard-section" aria-labelledby="students-heading" hidden>
+        <h2 id="students-heading">Student details and activity</h2>
+        <div id="student-list" class="record-list"></div>
+      </section>
+
+      <section id="attendance-section" class="dashboard-section" aria-labelledby="attendance-heading" hidden>
+        <h2 id="attendance-heading">Attendance verification</h2>
+        <form id="attendance-filter" class="inline-form">
+          <div class="field"><label for="attendance-date">Date</label><input id="attendance-date" name="date" type="date" required></div>
+          <button class="primary-button" type="submit">Load attendance</button>
+        </form>
+        <div id="attendance-list" class="record-list"></div>
+      </section>
+
+      <section id="qr-section" class="dashboard-section" aria-labelledby="qr-heading" hidden>
+        <h2 id="qr-heading">Generate student QR codes</h2>
+        <p class="muted">QR codes expire after the configured short validity window.</p>
+        <button id="generate-attendance-qr" class="primary-button" type="button">Generate attendance QR</button>
+        <form id="food-qr-form" class="inline-form">
+          <div class="field">
+            <label for="food-meal-type">Meal</label>
+            <select id="food-meal-type" name="meal_type" required>
+              <option>Breakfast</option><option>Lunch</option><option>Dinner</option>
+            </select>
+          </div>
+          <button class="primary-button" type="submit">Generate food QR</button>
+        </form>
+        <div id="qr-result" class="qr-result" aria-live="polite"></div>
+      </section>
+
+      <section id="complaints-section" class="dashboard-section" aria-labelledby="complaints-heading" hidden>
+        <div class="section-title-row">
+          <h2 id="complaints-heading">Complaint handling</h2>
+          <button class="secondary-button" id="refresh-complaints" type="button">Refresh</button>
+        </div>
+        <div id="warden-complaint-list" class="record-list"></div>
+      </section>
+
+      <section id="ratings-section" class="dashboard-section" aria-labelledby="ratings-heading" hidden>
+        <h2 id="ratings-heading">Complaint ratings</h2>
+        <div id="rating-list" class="record-list"></div>
+      </section>
+
+      <section id="food-reviews-section" class="dashboard-section" aria-labelledby="food-heading" hidden>
+        <h2 id="food-heading">Food reviews</h2>
+        <div id="warden-food-list" class="record-list"></div>
+      </section>
+
+      <section id="leaves-section" class="dashboard-section" aria-labelledby="leaves-heading" hidden>
+        <h2 id="leaves-heading">Leave requests</h2>
+        <div id="warden-leave-list" class="record-list"></div>
+      </section>
+    </main>
+    <script src="/js/api.js"></script>
+    <script src="/js/warden.js"></script>
+    <script src="/js/alerts.js"></script>
+  </body>
+</html>
