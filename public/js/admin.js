@@ -27,6 +27,10 @@
 
   function openSection(id) {
     for (const section of sections) section.hidden = section.id !== id;
+    for (const button of document.querySelectorAll('[data-section]')) {
+      if (button.dataset.section === id) button.setAttribute('aria-current', 'page');
+      else button.removeAttribute('aria-current');
+    }
     document.getElementById(id).scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
@@ -228,6 +232,8 @@
     container.replaceChildren();
     const query = params.toString();
     const { complaints } = await request(`/api/admin/complaints${query ? `?${query}` : ''}`);
+    const resultCount = document.getElementById('complaint-result-count');
+    resultCount.textContent = `${complaints.length} complaint${complaints.length === 1 ? '' : 's'} found${query ? ' for the selected filters' : ''}.`;
     if (!complaints.length) return empty(container, 'No complaints found.');
     for (const complaint of complaints) {
       const card = node('article', 'record-card');
@@ -277,6 +283,8 @@
     const container = document.getElementById('admin-leave-list');
     container.replaceChildren();
     const { leaves } = await request(`/api/admin/leaves${query}`);
+    const resultCount = document.getElementById('leave-result-count');
+    resultCount.textContent = `${leaves.length} leave request${leaves.length === 1 ? '' : 's'} found${status ? ` with status ${status}` : ''}.`;
     if (!leaves.length) return empty(container, 'No leave requests found.');
     for (const leave of leaves) {
       const card = node('article', 'record-card');
@@ -337,6 +345,12 @@
     const values = Object.fromEntries(new FormData(event.currentTarget).entries());
     loadComplaints(values).catch((error) => showMessage(error.message, true));
   });
+  document.getElementById('complaint-filter').addEventListener('change', (event) => {
+    if (event.target.matches('select')) {
+      const values = Object.fromEntries(new FormData(event.currentTarget).entries());
+      loadComplaints(values).catch((error) => showMessage(error.message, true));
+    }
+  });
   document.getElementById('food-filter').addEventListener('submit', (event) => {
     event.preventDefault();
     const values = Object.fromEntries(new FormData(event.currentTarget).entries());
@@ -345,6 +359,9 @@
   document.getElementById('leave-filter').addEventListener('submit', (event) => {
     event.preventDefault();
     loadLeaves(new FormData(event.currentTarget).get('status')).catch((error) => showMessage(error.message, true));
+  });
+  document.getElementById('leave-status-filter').addEventListener('change', (event) => {
+    loadLeaves(event.currentTarget.value).catch((error) => showMessage(error.message, true));
   });
 
   Promise.all([

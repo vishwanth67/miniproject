@@ -6,7 +6,7 @@
     <title>Admin Dashboard | Smart Hostel</title>
     <link rel="stylesheet" href="/css/style.css">
   </head>
-  <body class="dashboard-body">
+  <body class="dashboard-body" data-dashboard-role="admin">
     <main class="dashboard">
       <header class="dashboard-header">
         <div>
@@ -18,7 +18,7 @@
       </header>
 
       <nav class="student-nav" aria-label="Admin features">
-        <button type="button" data-section="admin-profile">My profile</button>
+        <button type="button" data-section="admin-profile" aria-current="page">My profile</button>
         <button type="button" data-section="wardens-section">Wardens</button>
         <button type="button" data-section="students-section">Students</button>
         <button type="button" data-section="attendance-section">Attendance</button>
@@ -36,6 +36,7 @@
 
       <section id="wardens-section" class="dashboard-section" aria-labelledby="wardens-heading" hidden>
         <h2 id="wardens-heading">Warden management</h2>
+        <p class="muted">Add a warden record first. They can create their password by registering with the same email and phone.</p>
         <form id="add-warden-form" class="compact-form">
           <h3>Add a warden</h3>
           <div class="field"><label for="warden-name">Name</label><input id="warden-name" name="name" maxlength="100" required></div>
@@ -49,6 +50,7 @@
 
       <section id="students-section" class="dashboard-section" aria-labelledby="students-heading" hidden>
         <h2 id="students-heading">Student management</h2>
+        <p class="muted">Add each student with an available room. They can create a password later using the register number and phone on this record.</p>
         <form id="add-student-form" class="compact-form">
           <h3>Add a student to the hostel list</h3>
           <div class="field"><label for="student-register">Register number</label><input id="student-register" name="register_number" maxlength="20" required></div>
@@ -91,6 +93,7 @@
           </div>
           <button class="primary-button" type="submit">Filter</button>
         </form>
+        <p id="complaint-result-count" class="filter-result" aria-live="polite"></p>
         <div id="admin-complaint-list" class="record-list"></div>
       </section>
 
@@ -116,6 +119,7 @@
           </div>
           <button class="primary-button" type="submit">Filter</button>
         </form>
+        <p id="leave-result-count" class="filter-result" aria-live="polite"></p>
         <div id="admin-leave-list" class="record-list"></div>
       </section>
     </main>

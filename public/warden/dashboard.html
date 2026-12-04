@@ -6,7 +6,7 @@
     <title>Warden Dashboard | Smart Hostel</title>
     <link rel="stylesheet" href="/css/style.css">
   </head>
-  <body class="dashboard-body" data-alert-role="warden">
+  <body class="dashboard-body" data-alert-role="warden" data-dashboard-role="warden">
     <main class="dashboard">
       <header class="dashboard-header">
         <div>
@@ -18,7 +18,7 @@
       </header>
 
       <nav class="student-nav" aria-label="Warden features">
-        <button type="button" data-section="warden-profile">My profile</button>
+        <button type="button" data-section="warden-profile" aria-current="page">My profile</button>
         <button type="button" data-section="rooms-section">Rooms</button>
         <button type="button" data-section="students-section">Students</button>
         <button type="button" data-section="attendance-section">Attendance</button>
@@ -38,6 +38,7 @@
 
       <section id="rooms-section" class="dashboard-section" aria-labelledby="rooms-heading" hidden>
         <h2 id="rooms-heading">Room management</h2>
+        <p class="muted">Add rooms or update room details and capacity. Rooms with assigned students cannot be deleted.</p>
         <form id="room-form" class="compact-form">
           <h3>Add a room</h3>
           <div class="field"><label for="new-room-number">Room number</label><input id="new-room-number" name="room_number" maxlength="10" required></div>
@@ -60,6 +61,7 @@
 
       <section id="attendance-section" class="dashboard-section" aria-labelledby="attendance-heading" hidden>
         <h2 id="attendance-heading">Attendance verification</h2>
+        <p class="muted">Choose a date to review student check-ins. Verify each record after checking its location details.</p>
         <form id="attendance-filter" class="inline-form">
           <div class="field"><label for="attendance-date">Date</label><input id="attendance-date" name="date" type="date" required></div>
           <button class="primary-button" type="submit">Load attendance</button>
@@ -69,7 +71,7 @@
 
       <section id="qr-section" class="dashboard-section" aria-labelledby="qr-heading" hidden>
         <h2 id="qr-heading">Generate student QR codes</h2>
-        <p class="muted">QR codes expire after the configured short validity window.</p>
+        <p class="muted">Display the generated QR for students to scan. Codes expire after a short validity window.</p>
         <button id="generate-attendance-qr" class="primary-button" type="button">Generate attendance QR</button>
         <form id="food-qr-form" class="inline-form">
           <div class="field">
@@ -103,6 +105,7 @@
 
       <section id="leaves-section" class="dashboard-section" aria-labelledby="leaves-heading" hidden>
         <h2 id="leaves-heading">Leave requests</h2>
+        <p class="muted">Review each student's reason and schedule, then approve or reject pending requests.</p>
         <div id="warden-leave-list" class="record-list"></div>
       </section>
     </main>

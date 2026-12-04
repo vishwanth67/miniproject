@@ -8,20 +8,25 @@
   </head>
   <body>
     <main class="auth-card">
-      <h1>Smart Hostel</h1>
-      <p class="muted">Choose your role to register or log in.</p>
+      <div class="auth-brand" aria-label="Smart Hostel Management">
+        <span class="auth-brand-mark" aria-hidden="true">H</span>
+        <span>Smart Hostel Management</span>
+      </div>
+      <h1>Welcome to your hostel hub</h1>
+      <p class="muted">Sign in to manage hostel services, requests, and updates in one place.</p>
 
       <section aria-labelledby="role-heading">
-        <h2 id="role-heading">Who are you?</h2>
+        <h2 id="role-heading">Choose your account</h2>
         <div class="role-list">
-          <button class="role-button" type="button" data-role="student">Student</button>
-          <button class="role-button" type="button" data-role="warden">Warden</button>
-          <button class="role-button" type="button" data-role="admin">Admin</button>
+          <button class="role-button" type="button" data-role="student" aria-pressed="false">Student</button>
+          <button class="role-button" type="button" data-role="warden" aria-pressed="false">Warden</button>
+          <button class="role-button" type="button" data-role="admin" aria-pressed="false">Admin</button>
         </div>
       </section>
 
       <section id="auth-panel" hidden aria-live="polite">
         <h2 id="form-heading"></h2>
+        <p id="auth-help" class="auth-help muted"></p>
         <div id="mode-controls" class="mode-toggle" hidden>
           <button class="mode-button" id="login-mode" type="button">Log in</button>
           <button class="mode-button" id="register-mode" type="button">Register</button>

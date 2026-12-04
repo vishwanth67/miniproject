@@ -5,6 +5,7 @@
   const fieldsContainer = document.getElementById('fields');
   const message = document.getElementById('message');
   const heading = document.getElementById('form-heading');
+  const help = document.getElementById('auth-help');
   const submitButton = document.getElementById('submit-button');
   const modeControls = document.getElementById('mode-controls');
   const forgotButton = document.getElementById('forgot-button');
@@ -149,6 +150,17 @@
     heading.textContent = mode === 'forgot'
       ? 'Reset your password'
       : `${selectedRole[0].toUpperCase()}${selectedRole.slice(1)} ${mode === 'login' ? 'log in' : 'registration'}`;
+    help.textContent = mode === 'forgot'
+      ? 'Enter the account details used at registration to set a new password.'
+      : mode === 'register' && selectedRole === 'student'
+        ? 'Register using the details already added by your hostel admin. After registration, sign in with your register number and password.'
+        : mode === 'register'
+          ? 'Your warden record must be added by an admin first. Register with the same name, email, and phone, then sign in with your email and password.'
+          : selectedRole === 'admin'
+            ? 'Use the administrator email and password provided for this hostel.'
+            : selectedRole === 'student'
+              ? 'Use your register number and password. If this is your first visit, choose Register and use the details on your hostel record.'
+              : 'Use the email and password you created during warden registration.';
     submitButton.textContent = mode === 'login' ? 'Log in' : mode === 'register' ? 'Register' : 'Reset password';
     renderFields();
     showMessage('');
@@ -159,6 +171,10 @@
 
   function selectRole(role) {
     selectedRole = role;
+    document.body.dataset.authRole = role;
+    for (const button of roleButtons) {
+      button.setAttribute('aria-pressed', String(button.dataset.role === role));
+    }
     panel.hidden = false;
     form.hidden = false;
     modeControls.hidden = false;
@@ -179,6 +195,8 @@
   document.getElementById('back-button').addEventListener('click', () => {
     panel.hidden = true;
     selectedRole = '';
+    delete document.body.dataset.authRole;
+    for (const button of roleButtons) button.setAttribute('aria-pressed', 'false');
     showMessage('');
   });
   forgotButton.addEventListener('click', () => {

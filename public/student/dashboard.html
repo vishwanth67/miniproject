@@ -6,7 +6,7 @@
     <title>Student Dashboard | Smart Hostel</title>
     <link rel="stylesheet" href="/css/style.css">
   </head>
-  <body class="dashboard-body" data-alert-role="student">
+  <body class="dashboard-body" data-alert-role="student" data-dashboard-role="student">
     <main class="dashboard">
       <header class="dashboard-header">
         <div>
@@ -18,7 +18,7 @@
       </header>
 
       <nav class="student-nav" aria-label="Student features">
-        <button type="button" data-section="profile-section">My profile</button>
+        <button type="button" data-section="profile-section" aria-current="page">My profile</button>
         <button type="button" data-section="complaint-section">Raise a complaint</button>
         <button type="button" data-section="attendance-section">Mark attendance</button>
         <button type="button" data-section="food-section">Review food</button>
@@ -31,6 +31,7 @@
 
       <section id="profile-section" class="dashboard-section" aria-labelledby="profile-heading">
         <h2 id="profile-heading">My profile</h2>
+        <p class="muted">Use the menu above to submit requests and check their latest status.</p>
         <dl id="profile-details" class="profile-grid">
           <div><dt>Profile</dt><dd>Loading...</dd></div>
         </dl>
@@ -62,7 +63,7 @@
 
       <section id="attendance-section" class="dashboard-section" aria-labelledby="attendance-heading" hidden>
         <h2 id="attendance-heading">Mark attendance</h2>
-        <p class="muted">Scan the active attendance QR and allow location access when your browser asks.</p>
+        <p class="muted">Scan the attendance QR displayed by your warden. Your browser will ask for camera and location access.</p>
         <p class="muted">Camera and GPS need HTTPS, except when testing on localhost.</p>
         <button id="start-attendance-scan" class="primary-button" type="button">Scan attendance QR</button>
         <div id="attendance-reader" class="qr-reader" hidden></div>
@@ -102,6 +103,7 @@
 
       <section id="leave-section" class="dashboard-section" aria-labelledby="leave-heading" hidden>
         <h2 id="leave-heading">Apply for leave</h2>
+        <p class="muted">Enter where you are going and when you expect to leave and return. You can track the decision under Leave status.</p>
         <form id="leave-form">
           <div class="field">
             <label for="leave-reason">Reason</label>

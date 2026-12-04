@@ -27,6 +27,10 @@
 
   function openSection(id) {
     for (const section of sections) section.hidden = section.id !== id;
+    for (const button of document.querySelectorAll('[data-section]')) {
+      if (button.dataset.section === id) button.setAttribute('aria-current', 'page');
+      else button.removeAttribute('aria-current');
+    }
     document.getElementById(id).scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
