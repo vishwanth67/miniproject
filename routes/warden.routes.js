@@ -566,6 +566,31 @@ async function generateQr(res, type, data = {}) {
   });
 }
 
+router.get('/qr/permanent', requireWardenOrAdmin, async (req, res, next) => {
+  try {
+    const configuredBaseUrl = process.env.APP_BASE_URL || `${req.protocol}://${req.get('host')}`;
+    const baseUrl = new URL(configuredBaseUrl);
+    if (!['http:', 'https:'].includes(baseUrl.protocol)) {
+      return fail(res, 500, 'APP_BASE_URL must use HTTP or HTTPS.');
+    }
+
+    const attendanceUrl = new URL('/student/dashboard.html?feature=attendance', baseUrl.origin).toString();
+    const foodUrl = new URL('/student/dashboard.html?feature=food', baseUrl.origin).toString();
+    const [attendanceQr, foodQr] = await Promise.all([
+      QRCode.toDataURL(attendanceUrl, { errorCorrectionLevel: 'M', margin: 2 }),
+      QRCode.toDataURL(foodUrl, { errorCorrectionLevel: 'M', margin: 2 })
+    ]);
+
+    return res.json({
+      baseUrl: baseUrl.origin,
+      attendance: { url: attendanceUrl, qrCode: attendanceQr },
+      food: { url: foodUrl, qrCode: foodQr }
+    });
+  } catch (error) {
+    return next(error);
+  }
+});
+
 router.post('/qr/attendance', requireWardenOrAdmin, async (req, res, next) => {
   try {
     return await generateQr(res, 'attendance');

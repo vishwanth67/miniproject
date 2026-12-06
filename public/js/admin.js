@@ -31,6 +31,8 @@
       if (button.dataset.section === id) button.setAttribute('aria-current', 'page');
       else button.removeAttribute('aria-current');
     }
+    pageMessage.textContent = '';
+    delete pageMessage.dataset.kind;
     document.getElementById(id).scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
@@ -308,26 +310,42 @@
 
   document.getElementById('add-warden-form').addEventListener('submit', async (event) => {
     event.preventDefault();
-    const values = Object.fromEntries(new FormData(event.currentTarget).entries());
+    const form = event.currentTarget;
+    const submitButton = form.querySelector('[type="submit"]');
+    if (submitButton.disabled) return;
+    const values = Object.fromEntries(new FormData(form).entries());
+    submitButton.disabled = true;
     try {
       const result = await request('/api/admin/wardens', { method: 'POST', body: values });
-      event.currentTarget.reset();
+      form.reset();
       showMessage(result.message);
       await loadWardens();
-    } catch (error) { showMessage(error.message, true); }
+    } catch (error) {
+      showMessage(error.message, true);
+    } finally {
+      submitButton.disabled = false;
+    }
   });
 
   document.getElementById('add-student-form').addEventListener('submit', async (event) => {
     event.preventDefault();
-    const values = Object.fromEntries(new FormData(event.currentTarget).entries());
+    const form = event.currentTarget;
+    const submitButton = form.querySelector('[type="submit"]');
+    if (submitButton.disabled) return;
+    const values = Object.fromEntries(new FormData(form).entries());
     values.year_of_study = Number(values.year_of_study);
     values.room_id = Number(values.room_id);
+    submitButton.disabled = true;
     try {
       const result = await request('/api/admin/students', { method: 'POST', body: values });
-      event.currentTarget.reset();
+      form.reset();
       showMessage(result.message);
       await Promise.all([loadRooms(), loadStudents()]);
-    } catch (error) { showMessage(error.message, true); }
+    } catch (error) {
+      showMessage(error.message, true);
+    } finally {
+      submitButton.disabled = false;
+    }
   });
 
   document.getElementById('attendance-filter').addEventListener('submit', async (event) => {

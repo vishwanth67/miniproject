@@ -9,10 +9,35 @@
   const submitButton = document.getElementById('submit-button');
   const modeControls = document.getElementById('mode-controls');
   const forgotButton = document.getElementById('forgot-button');
+  const roleSelection = document.getElementById('role-selection');
   const roleButtons = Array.from(document.querySelectorAll('[data-role]'));
+  const redirectKey = 'hostelRedirectAfterLogin';
 
   let selectedRole = '';
   let mode = 'login';
+
+  function getStudentRedirectPath() {
+    const savedPath = localStorage.getItem(redirectKey);
+    if (!savedPath) return '';
+
+    try {
+      const target = new URL(savedPath, window.location.origin);
+      const feature = target.searchParams.get('feature');
+      if (
+        target.origin === window.location.origin
+        && target.pathname === '/student/dashboard.html'
+        && ['attendance', 'food'].includes(feature)
+      ) {
+        return `${target.pathname}${target.search}${target.hash}`;
+      }
+    } catch (error) {
+      localStorage.removeItem(redirectKey);
+      return '';
+    }
+
+    localStorage.removeItem(redirectKey);
+    return '';
+  }
 
   const input = (name, label, type = 'text', options = {}) => ({
     name, label, type, ...options
@@ -175,13 +200,17 @@
     for (const button of roleButtons) {
       button.setAttribute('aria-pressed', String(button.dataset.role === role));
     }
+    roleSelection.hidden = true;
     panel.hidden = false;
+    panel.classList.add('auth-role-enter');
     form.hidden = false;
     modeControls.hidden = false;
     document.getElementById('register-mode').hidden = role === 'admin';
     setMode('login');
-    if (role !== 'admin') setMode('register');
-    panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    document.getElementById('field-identifier').focus({ preventScroll: true });
+    if (window.matchMedia('(max-width: 52rem)').matches) {
+      panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
   }
 
   for (const button of roleButtons) {
@@ -194,10 +223,15 @@
   });
   document.getElementById('back-button').addEventListener('click', () => {
     panel.hidden = true;
+    panel.classList.remove('auth-role-enter');
+    roleSelection.hidden = false;
+    const previousRole = selectedRole;
     selectedRole = '';
     delete document.body.dataset.authRole;
+    localStorage.removeItem(redirectKey);
     for (const button of roleButtons) button.setAttribute('aria-pressed', 'false');
     showMessage('');
+    roleButtons.find((button) => button.dataset.role === previousRole).focus();
   });
   forgotButton.addEventListener('click', () => {
     setMode(mode === 'forgot' ? 'login' : 'forgot');
@@ -245,7 +279,9 @@
       const result = await HostelApi.request(url, { method: 'POST', body });
       if (mode === 'login') {
         HostelApi.saveToken(result.token);
-        window.location.assign(`/${selectedRole}/dashboard.html`);
+        const returnPath = selectedRole === 'student' ? getStudentRedirectPath() : '';
+        localStorage.removeItem(redirectKey);
+        window.location.assign(returnPath || `/${selectedRole}/dashboard.html`);
         return;
       }
       setMode('login');
@@ -263,4 +299,9 @@
       submitButton.disabled = false;
     }
   });
+
+  if (getStudentRedirectPath()) {
+    selectRole('student');
+    setMode('login');
+  }
 })();

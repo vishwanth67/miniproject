@@ -2,9 +2,7 @@
 (() => {
   const sections = Array.from(document.querySelectorAll('.dashboard-section'));
   const pageMessage = document.getElementById('page-message');
-  let scanner = null;
-  let currentScannerType = '';
-  let scannedFoodToken = '';
+  let complaintsLoadId = 0;
 
   function showMessage(element, text, isError = false) {
     element.textContent = text;
@@ -30,6 +28,8 @@
       if (button.dataset.section === id) button.setAttribute('aria-current', 'page');
       else button.removeAttribute('aria-current');
     }
+    pageMessage.textContent = '';
+    delete pageMessage.dataset.kind;
     document.getElementById(id).scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
@@ -51,86 +51,28 @@
     }
   }
 
-  async function stopScanner() {
-    if (!scanner) return;
-    const activeScanner = scanner;
-    scanner = null;
-    currentScannerType = '';
-    try {
-      await activeScanner.stop();
-      activeScanner.clear();
-    } catch (error) {
-      console.error('Could not stop the QR scanner:', error.message);
-    }
-  }
-
-  async function startScanner(type) {
-    if (typeof Html5Qrcode === 'undefined') {
-      showMessage(
-        type === 'attendance'
-          ? document.getElementById('attendance-message')
-          : document.getElementById('food-scan-message'),
-        'QR scanner library could not be loaded. Check your internet connection and reload.',
-        true
-      );
-      return;
-    }
-
-    await stopScanner();
-    const readerId = type === 'attendance' ? 'attendance-reader' : 'food-reader';
-    const reader = document.getElementById(readerId);
-    reader.hidden = false;
-    const output = document.getElementById(
-      type === 'attendance' ? 'attendance-message' : 'food-scan-message'
-    );
-    showMessage(output, 'Starting camera...');
-
-    scanner = new Html5Qrcode(readerId);
-    currentScannerType = type;
-    try {
-      await scanner.start(
-        { facingMode: 'environment' },
-        { fps: 10, qrbox: { width: 240, height: 240 } },
-        async (decodedText) => {
-          if (!scanner || currentScannerType !== type) return;
-          const token = decodedText;
-          await stopScanner();
-          reader.hidden = true;
-          if (type === 'attendance') {
-            await markAttendance(token);
-          } else {
-            showFoodReviewForm(token);
-          }
-        },
-        () => {}
-      );
-      showMessage(output, 'Point your camera at the QR code.');
-    } catch (error) {
-      scanner = null;
-      currentScannerType = '';
-      reader.hidden = true;
-      showMessage(output, `Could not start camera: ${error.message || 'Check camera permissions.'}`, true);
-    }
-  }
-
-  function markAttendance(qrToken) {
+  function markAttendance() {
     const output = document.getElementById('attendance-message');
+    const button = document.getElementById('mark-attendance');
     if (!navigator.geolocation) {
       showMessage(output, 'This browser does not support GPS location.', true);
       return;
     }
 
+    button.disabled = true;
     showMessage(output, 'Getting your GPS location. Allow location access if prompted.');
     navigator.geolocation.getCurrentPosition(
       async ({ coords }) => {
         try {
           const result = await HostelApi.request('/api/student/attendance', {
             method: 'POST',
-            body: { qrToken, latitude: coords.latitude, longitude: coords.longitude }
+            body: { latitude: coords.latitude, longitude: coords.longitude }
           });
           showMessage(output, result.message);
         } catch (error) {
           showMessage(output, error.message, true);
+        } finally {
+          button.disabled = false;
         }
       },
       (error) => {
@@ -140,19 +82,10 @@
           3: 'Location request timed out. Try again.'
         };
         showMessage(output, messages[error.code] || 'Unable to read your location.', true);
+        button.disabled = false;
       },
       { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
     );
-  }
-
-  function showFoodReviewForm(token) {
-    scannedFoodToken = token;
-    document.getElementById('food-form').hidden = false;
-    document.getElementById('food-form').reset();
-    document.getElementById('food-meal').textContent =
-      'QR scanned. The server will verify its meal and expiry when you submit.';
-    showMessage(document.getElementById('food-scan-message'), 'QR scanned. Complete the review below.');
-    document.getElementById('food-item').focus();
   }
 
   function addRecord(container, title, rows) {
@@ -171,8 +104,10 @@
 
   async function loadComplaints() {
     const container = document.getElementById('complaint-list');
-    container.replaceChildren();
+    const loadId = ++complaintsLoadId;
     const { complaints } = await HostelApi.request('/api/student/complaints');
+    if (loadId !== complaintsLoadId) return;
+    container.replaceChildren();
     if (!complaints.length) {
       container.append(element('p', 'muted', 'No complaints submitted yet.'));
       return;
@@ -274,12 +209,52 @@
     }
   }
 
+  async function loadFoodReviewOptions() {
+    const container = document.getElementById('food-meal-options');
+    const dateLabel = document.getElementById('food-review-date');
+    const options = await HostelApi.request('/api/student/food-review-options');
+    const reviewedMeals = new Set(options.reviewedMeals);
+    dateLabel.textContent = `Today's reviews - ${options.reviewDate} (hostel time: ${options.currentTime})`;
+    container.replaceChildren();
+
+    if (!options.availableMeals.length) {
+      container.append(element('p', 'muted', 'Food reviews open with Breakfast at 7:30 AM.'));
+      return;
+    }
+
+    for (const mealType of options.availableMeals) {
+      const card = element('article', 'record-card');
+      card.append(element('h3', '', mealType));
+      const button = element(
+        'button',
+        reviewedMeals.has(mealType) ? 'secondary-button' : 'primary-button',
+        reviewedMeals.has(mealType) ? 'Already reviewed today' : `Review ${mealType}`
+      );
+      button.type = 'button';
+      button.disabled = reviewedMeals.has(mealType);
+      button.addEventListener('click', () => {
+        const form = document.getElementById('food-form');
+        form.reset();
+        document.getElementById('food-meal-type').value = mealType;
+        document.getElementById('food-meal').textContent =
+          `${mealType} review for ${options.reviewDate}. You can submit one review for this meal today.`;
+        form.hidden = false;
+        document.getElementById('food-item').focus();
+      });
+      card.append(button);
+      container.append(card);
+    }
+  }
+
   for (const button of document.querySelectorAll('[data-section]')) {
     button.addEventListener('click', () => openSection(button.dataset.section));
   }
   document.getElementById('logout').addEventListener('click', HostelApi.logout);
-  document.getElementById('start-attendance-scan').addEventListener('click', () => startScanner('attendance'));
-  document.getElementById('start-food-scan').addEventListener('click', () => startScanner('food'));
+  document.getElementById('mark-attendance').addEventListener('click', markAttendance);
+  document.getElementById('cancel-food-review').addEventListener('click', () => {
+    document.getElementById('food-form').reset();
+    document.getElementById('food-form').hidden = true;
+  });
   document.getElementById('refresh-complaints').addEventListener('click', () => {
     loadComplaints().catch((error) => showMessage(pageMessage, error.message, true));
   });
@@ -289,57 +264,78 @@
 
   document.getElementById('complaint-form').addEventListener('submit', async (event) => {
     event.preventDefault();
-    const formData = new FormData(event.currentTarget);
+    const form = event.currentTarget;
+    const submitButton = form.querySelector('[type="submit"]');
+    if (submitButton.disabled) return;
+    const formData = new FormData(form);
+    submitButton.disabled = true;
     try {
       const result = await HostelApi.request('/api/student/complaints', {
         method: 'POST',
         body: formData
       });
-      event.currentTarget.reset();
-      showMessage(pageMessage, result.message);
+      form.reset();
       openSection('complaint-status-section');
+      showMessage(pageMessage, result.message);
       await loadComplaints();
     } catch (error) {
       showMessage(pageMessage, error.message, true);
+    } finally {
+      submitButton.disabled = false;
     }
   });
 
   document.getElementById('food-form').addEventListener('submit', async (event) => {
     event.preventDefault();
-    const data = Object.fromEntries(new FormData(event.currentTarget).entries());
+    const form = event.currentTarget;
+    const submitButton = form.querySelector('[type="submit"]');
+    if (submitButton.disabled) return;
+    const data = Object.fromEntries(new FormData(form).entries());
+    submitButton.disabled = true;
     try {
       const result = await HostelApi.request('/api/student/food-reviews', {
         method: 'POST',
-        body: { ...data, qrToken: scannedFoodToken }
+        body: data
       });
-      event.currentTarget.reset();
-      event.currentTarget.hidden = true;
-      scannedFoodToken = '';
+      form.reset();
+      form.hidden = true;
       showMessage(pageMessage, result.message);
-      await loadFoodReviews();
+      await Promise.all([loadFoodReviewOptions(), loadFoodReviews()]);
     } catch (error) {
-      showMessage(document.getElementById('food-scan-message'), error.message, true);
+      showMessage(pageMessage, error.message, true);
+    } finally {
+      submitButton.disabled = false;
     }
   });
 
   document.getElementById('leave-form').addEventListener('submit', async (event) => {
     event.preventDefault();
-    const data = Object.fromEntries(new FormData(event.currentTarget).entries());
+    const form = event.currentTarget;
+    const submitButton = form.querySelector('[type="submit"]');
+    if (submitButton.disabled) return;
+    const data = Object.fromEntries(new FormData(form).entries());
+    submitButton.disabled = true;
     try {
       const result = await HostelApi.request('/api/student/leaves', { method: 'POST', body: data });
-      event.currentTarget.reset();
-      showMessage(pageMessage, result.message);
+      form.reset();
       openSection('leave-status-section');
+      showMessage(pageMessage, result.message);
       await loadLeaves();
     } catch (error) {
       showMessage(pageMessage, error.message, true);
+    } finally {
+      submitButton.disabled = false;
     }
   });
 
-  Promise.all([loadProfile(), loadComplaints(), loadLeaves(), loadFoodReviews()])
+  const requestedFeature = new URLSearchParams(window.location.search).get('feature');
+  if (requestedFeature === 'attendance') openSection('attendance-section');
+  if (requestedFeature === 'food') openSection('food-section');
+
+  Promise.all([loadProfile(), loadComplaints(), loadLeaves(), loadFoodReviews(), loadFoodReviewOptions()])
     .catch((error) => showMessage(pageMessage, error.message, true));
 
-  window.addEventListener('beforeunload', () => {
-    if (scanner && currentScannerType) scanner.stop();
-  });
+  window.setInterval(() => {
+    loadFoodReviewOptions().catch((error) => showMessage(pageMessage, error.message, true));
+  }, 60000);
 })();

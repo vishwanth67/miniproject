@@ -31,6 +31,8 @@
       if (button.dataset.section === id) button.setAttribute('aria-current', 'page');
       else button.removeAttribute('aria-current');
     }
+    pageMessage.textContent = '';
+    delete pageMessage.dataset.kind;
     document.getElementById(id).scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
@@ -386,16 +388,28 @@
     }
   }
 
-  async function showQr(result, label) {
-    const container = document.getElementById('qr-result');
-    container.replaceChildren();
-    container.append(node('h3', '', label));
+  function appendPermanentQr(container, title, code, filename) {
+    const card = node('article', 'record-card');
+    card.append(node('h3', '', title));
     const image = document.createElement('img');
-    image.src = result.qrCode;
-    image.alt = `${label} QR code`;
-    container.append(image);
-    container.append(node('p', 'muted', `Expires: ${new Date(result.expiresAt).toLocaleString()}`));
-    message(`${label} generated. Display this QR code for students to scan.`);
+    image.src = code.qrCode;
+    image.alt = `${title} QR code`;
+    card.append(image);
+
+    const download = node('a', 'primary-button', 'Download QR image');
+    download.href = code.qrCode;
+    download.download = filename;
+    card.append(download);
+    container.append(card);
+  }
+
+  async function loadPermanentQrs() {
+    const container = document.getElementById('qr-result');
+    const { baseUrl, attendance, food } = await request('/api/warden/qr/permanent');
+    document.getElementById('qr-base-url').textContent = `QR codes point to: ${baseUrl}`;
+    container.replaceChildren();
+    appendPermanentQr(container, 'Hostel entrance - Attendance', attendance, 'hostel-attendance-qr.png');
+    appendPermanentQr(container, 'Canteen - Food review', food, 'canteen-food-review-qr.png');
   }
 
   for (const button of document.querySelectorAll('[data-section]')) {
@@ -405,14 +419,22 @@
 
   document.getElementById('room-form').addEventListener('submit', async (event) => {
     event.preventDefault();
-    const values = Object.fromEntries(new FormData(event.currentTarget).entries());
+    const form = event.currentTarget;
+    const submitButton = form.querySelector('[type="submit"]');
+    if (submitButton.disabled) return;
+    const values = Object.fromEntries(new FormData(form).entries());
     values.capacity = Number(values.capacity);
+    submitButton.disabled = true;
     try {
       const result = await request('/api/warden/rooms', { method: 'POST', body: values });
-      event.currentTarget.reset();
+      form.reset();
       message(result.message);
       await loadRooms();
-    } catch (error) { message(error.message, true); }
+    } catch (error) {
+      message(error.message, true);
+    } finally {
+      submitButton.disabled = false;
+    }
   });
 
   document.getElementById('attendance-date').value = localDateString();
@@ -425,21 +447,9 @@
   document.getElementById('refresh-complaints').addEventListener('click', () => {
     loadComplaints().catch((error) => message(error.message, true));
   });
-  document.getElementById('generate-attendance-qr').addEventListener('click', async () => {
-    try {
-      await showQr(await request('/api/warden/qr/attendance', { method: 'POST', body: {} }), 'Attendance QR');
-    } catch (error) { message(error.message, true); }
-  });
-  document.getElementById('food-qr-form').addEventListener('submit', async (event) => {
-    event.preventDefault();
-    const meal_type = new FormData(event.currentTarget).get('meal_type');
-    try {
-      await showQr(await request('/api/warden/qr/food', { method: 'POST', body: { meal_type } }), `${meal_type} QR`);
-    } catch (error) { message(error.message, true); }
-  });
-
   Promise.all([
     loadProfile(),
+    loadPermanentQrs(),
     loadRooms().then(loadStudents),
     loadComplaints(),
     loadRatings(),

@@ -109,6 +109,12 @@
       const changes = role === 'warden' ? wardenChanges(snapshot) : studentChanges(snapshot);
       previousSnapshot = snapshot;
       localStorage.setItem(snapshotKey, JSON.stringify(snapshot));
+      // A transient polling failure should not remain visible after the API recovers.
+      if (alertArea.dataset.kind === 'error') {
+        alertArea.textContent = '';
+        delete alertArea.dataset.kind;
+        alertArea.hidden = true;
+      }
       for (const change of changes) await notify('Hostel update', change);
     } catch (error) {
       showBanner(`Could not check for updates: ${error.message}`, true);

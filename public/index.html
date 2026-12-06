@@ -6,41 +6,103 @@
     <title>Smart Hostel Management System</title>
     <link rel="stylesheet" href="/css/style.css">
   </head>
-  <body>
-    <main class="auth-card">
-      <div class="auth-brand" aria-label="Smart Hostel Management">
-        <span class="auth-brand-mark" aria-hidden="true">H</span>
-        <span>Smart Hostel Management</span>
-      </div>
-      <h1>Welcome to your hostel hub</h1>
-      <p class="muted">Sign in to manage hostel services, requests, and updates in one place.</p>
-
-      <section aria-labelledby="role-heading">
-        <h2 id="role-heading">Choose your account</h2>
-        <div class="role-list">
-          <button class="role-button" type="button" data-role="student" aria-pressed="false">Student</button>
-          <button class="role-button" type="button" data-role="warden" aria-pressed="false">Warden</button>
-          <button class="role-button" type="button" data-role="admin" aria-pressed="false">Admin</button>
+  <body class="auth-page">
+    <div class="auth-layout">
+      <header class="auth-header">
+        <div class="auth-brand" aria-label="Smart Hostel Management">
+          <span class="auth-brand-mark" aria-hidden="true">H</span>
+          <span>Smart Hostel Management</span>
         </div>
-      </section>
+        <span class="auth-header-note">One portal for every hostel role</span>
+      </header>
 
-      <section id="auth-panel" hidden aria-live="polite">
-        <h2 id="form-heading"></h2>
-        <p id="auth-help" class="auth-help muted"></p>
-        <div id="mode-controls" class="mode-toggle" hidden>
-          <button class="mode-button" id="login-mode" type="button">Log in</button>
-          <button class="mode-button" id="register-mode" type="button">Register</button>
-        </div>
+      <main class="auth-main">
+        <section class="auth-intro" aria-labelledby="welcome-heading">
+          <p class="auth-eyebrow">HOSTEL LIFE, CONNECTED</p>
+          <h1 id="welcome-heading">Your hostel.<br>One easier place to manage it.</h1>
+          <p class="auth-intro-copy">From daily student needs to hostel operations, find the right tools for your role in one simple portal.</p>
 
-        <form id="auth-form" novalidate>
-          <div id="fields"></div>
-          <button class="submit-button" id="submit-button" type="submit"></button>
-          <button class="link-button" id="forgot-button" type="button">Forgot password?</button>
-          <button class="link-button" id="back-button" type="button">Choose a different role</button>
-          <p class="message" id="message" role="status" aria-live="polite"></p>
-        </form>
-      </section>
-    </main>
+          <div class="auth-highlights">
+            <div class="auth-highlight">
+              <span class="auth-highlight-number" aria-hidden="true">01</span>
+              <div>
+                <h2>Everyday essentials</h2>
+                <p>Attendance, food reviews, and student requests.</p>
+              </div>
+            </div>
+            <div class="auth-highlight">
+              <span class="auth-highlight-number" aria-hidden="true">02</span>
+              <div>
+                <h2>Clear follow-through</h2>
+                <p>Keep track of complaints, leave requests, and updates.</p>
+              </div>
+            </div>
+            <div class="auth-highlight">
+              <span class="auth-highlight-number" aria-hidden="true">03</span>
+              <div>
+                <h2>Tools for every role</h2>
+                <p>A focused workspace for students, wardens, and admins.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="auth-workspace" aria-label="Account access">
+          <div id="role-selection">
+            <p class="auth-step">GET STARTED <span>01 / 02</span></p>
+            <h2 id="role-heading">How do you use the hostel?</h2>
+            <p class="auth-workspace-copy">Choose your account type to continue.</p>
+
+            <div class="role-list">
+              <button class="role-button" type="button" data-role="student" aria-pressed="false">
+                <span class="role-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="3.25"></circle><path d="M5.5 20v-1.6a6.5 6.5 0 0 1 13 0V20z"></path></svg>
+                </span>
+                <span class="role-copy"><strong>I'm a student</strong><span>Attendance, meals, and requests</span></span>
+                <span class="role-arrow" aria-hidden="true">→</span>
+              </button>
+              <button class="role-button" type="button" data-role="warden" aria-pressed="false">
+                <span class="role-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none"><path d="M4 20v-1.5a5 5 0 0 1 10 0V20z"></path><circle cx="9" cy="8" r="2.75"></circle><path d="M16 5.5a2.75 2.75 0 0 1 0 5.3M17 14a4.5 4.5 0 0 1 3 4.3V20h-3"></path></svg>
+                </span>
+                <span class="role-copy"><strong>I'm a warden</strong><span>Rooms, students, and daily operations</span></span>
+                <span class="role-arrow" aria-hidden="true">→</span>
+              </button>
+              <button class="role-button" type="button" data-role="admin" aria-pressed="false">
+                <span class="role-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none"><path d="M12 3 20 6v5.3c0 4.5-3.1 7.8-8 9.7-4.9-1.9-8-5.2-8-9.7V6z"></path><path d="m8.5 12 2.2 2.2 4.8-5"></path></svg>
+                </span>
+                <span class="role-copy"><strong>I'm an administrator</strong><span>People, records, and hostel activity</span></span>
+                <span class="role-arrow" aria-hidden="true">→</span>
+              </button>
+            </div>
+          </div>
+
+          <section id="auth-panel" class="auth-panel" hidden aria-live="polite">
+            <p class="auth-step">YOUR ACCOUNT <span>02 / 02</span></p>
+            <button class="link-button back-button" id="back-button" type="button">← Choose a different role</button>
+            <h2 id="form-heading"></h2>
+            <p id="auth-help" class="auth-help muted"></p>
+            <div id="mode-controls" class="mode-toggle" hidden>
+              <button class="mode-button" id="login-mode" type="button">Log in</button>
+              <button class="mode-button" id="register-mode" type="button">Register</button>
+            </div>
+
+            <form id="auth-form" novalidate>
+              <div id="fields"></div>
+              <button class="submit-button" id="submit-button" type="submit"></button>
+              <button class="link-button forgot-button" id="forgot-button" type="button">Forgot password?</button>
+              <p class="message" id="message" role="status" aria-live="polite"></p>
+            </form>
+          </section>
+        </section>
+      </main>
+
+      <footer class="auth-footer">
+        <span>Smart Hostel Management System</span>
+        <span>Built for better hostel living</span>
+      </footer>
+    </div>
 
     <script src="/js/api.js"></script>
     <script src="/js/auth.js"></script>

@@ -63,20 +63,20 @@
 
       <section id="attendance-section" class="dashboard-section" aria-labelledby="attendance-heading" hidden>
         <h2 id="attendance-heading">Mark attendance</h2>
-        <p class="muted">Scan the attendance QR displayed by your warden. Your browser will ask for camera and location access.</p>
-        <p class="muted">Camera and GPS need HTTPS, except when testing on localhost.</p>
-        <button id="start-attendance-scan" class="primary-button" type="button">Scan attendance QR</button>
-        <div id="attendance-reader" class="qr-reader" hidden></div>
+        <p class="muted">Scan the permanent QR at the hostel entrance, then tap below. Allow location access when your browser asks.</p>
+        <p class="muted">Attendance can be marked once per day. Location access requires HTTPS, except when testing on localhost.</p>
+        <button id="mark-attendance" class="primary-button" type="button">Mark my attendance</button>
         <p id="attendance-message" class="inline-message" role="status" aria-live="polite"></p>
       </section>
 
       <section id="food-section" class="dashboard-section" aria-labelledby="food-heading" hidden>
         <h2 id="food-heading">Review food</h2>
-        <p class="muted">Scan the active meal QR code to submit one review for that meal today.</p>
-        <button id="start-food-scan" class="primary-button" type="button">Scan food QR</button>
-        <div id="food-reader" class="qr-reader" hidden></div>
-        <p id="food-scan-message" class="inline-message" role="status" aria-live="polite"></p>
+        <p class="muted">Scan the permanent canteen QR, then choose a meal that has unlocked. Choices follow hostel server time and reset each day.</p>
+        <p class="muted">Breakfast opens at 7:30 AM, lunch at 12:30 PM, and dinner at 7:30 PM. Earlier meals remain available for the rest of that day.</p>
+        <p id="food-review-date" class="filter-result" aria-live="polite"></p>
+        <div id="food-meal-options" class="record-list"></div>
         <form id="food-form" hidden>
+          <input id="food-meal-type" name="meal_type" type="hidden">
           <p id="food-meal" class="muted"></p>
           <div class="field">
             <label for="food-item">Food item</label>
@@ -96,6 +96,7 @@
             <textarea id="food-comments" name="comments" rows="3" maxlength="2000"></textarea>
           </div>
           <button class="primary-button" type="submit">Submit food review</button>
+          <button id="cancel-food-review" class="secondary-button" type="button">Choose another meal</button>
         </form>
         <h3>My food reviews</h3>
         <div id="food-review-list" class="record-list"></div>
@@ -143,7 +144,6 @@
     </main>
 
     <script src="/js/api.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
     <script src="/js/student.js"></script>
     <script src="/js/alerts.js"></script>
   </body>

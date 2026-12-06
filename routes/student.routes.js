@@ -9,6 +9,7 @@ const { verifyToken, requireRole } = require('../middleware/auth');
 const { complaintImageUpload, identifyImage } = require('../middleware/upload');
 const { haversineDistanceMeters } = require('../utils/distance');
 const { verifyQrToken } = require('../utils/qr');
+const { mealsUnlockedAt, unlockTimeFor } = require('../utils/meal-schedule');
 
 const router = express.Router();
 const categories = new Set(['Room', 'Water', 'Electricity', 'Cleanliness', 'Food', 'Other']);
@@ -30,6 +31,15 @@ function validCoordinate(value, minimum, maximum) {
     && Number.isFinite(value)
     && value >= minimum
     && value <= maximum;
+}
+
+async function getReviewClock() {
+  const [rows] = await pool.query(
+    `SELECT DATE_FORMAT(CURDATE(), '%Y-%m-%d') AS review_date,
+            TIME_FORMAT(CURTIME(), '%H:%i:%s') AS current_time`
+  );
+  if (!rows.length) throw new Error('Could not read the current database date and time.');
+  return rows[0];
 }
 
 function formatDateTime(value) {
@@ -66,11 +76,13 @@ router.post('/attendance', requireStudent, async (req, res, next) => {
     return fail(res, 400, 'A valid GPS location is required to mark attendance.');
   }
 
-  let qr;
-  try {
-    qr = verifyQrToken(qrToken, 'attendance');
-  } catch (error) {
-    return fail(res, 400, error.message === 'jwt expired' ? 'This attendance QR code has expired.' : error.message);
+  let qrReference = 'HOSTEL_ENTRANCE_FIXED_QR';
+  if (qrToken) {
+    try {
+      qrReference = verifyQrToken(qrToken, 'attendance').jti;
+    } catch (error) {
+      return fail(res, 400, error.message === 'jwt expired' ? 'This attendance QR code has expired.' : error.message);
+    }
   }
 
   try {
@@ -101,7 +113,7 @@ router.post('/attendance', requireStudent, async (req, res, next) => {
        (student_id, warden_id, attendance_date, attendance_time, qr_code_reference,
         location_status, latitude, longitude)
        VALUES (?, NULL, CURDATE(), CURTIME(), ?, 'Inside block', ?, ?)`,
-      [req.user.id, qr.jti, Number(latitude), Number(longitude)]
+      [req.user.id, qrReference, Number(latitude), Number(longitude)]
     );
     return res.status(201).json({ message: 'Attendance marked successfully.' });
   } catch (error) {
@@ -205,6 +217,25 @@ router.post('/complaints/:id/rating', requireStudent, async (req, res, next) => 
   }
 });
 
+router.get('/food-review-options', requireStudent, async (req, res, next) => {
+  try {
+    const clock = await getReviewClock();
+    const [reviews] = await pool.execute(
+      `SELECT meal_type FROM FOOD_REVIEW
+       WHERE student_id = ? AND review_date = ?`,
+      [req.user.id, clock.review_date]
+    );
+    return res.json({
+      reviewDate: clock.review_date,
+      currentTime: clock.current_time,
+      availableMeals: mealsUnlockedAt(clock.current_time).map(({ mealType }) => mealType),
+      reviewedMeals: reviews.map(({ meal_type }) => meal_type)
+    });
+  } catch (error) {
+    return next(error);
+  }
+});
+
 router.post('/food-reviews', requireStudent, async (req, res, next) => {
   const { qrToken } = req.body;
   const foodItem = typeof req.body.food_item === 'string' ? req.body.food_item.trim() : '';
@@ -217,25 +248,44 @@ router.post('/food-reviews', requireStudent, async (req, res, next) => {
   if (!rating) return fail(res, 400, 'Rating must be a whole number from 1 to 5.');
   if (comments && comments.length > 2000) return fail(res, 400, 'Comments must be 2000 characters or fewer.');
 
-  let qr;
-  try {
-    qr = verifyQrToken(qrToken, 'food');
-  } catch (error) {
-    return fail(res, 400, error.message === 'jwt expired' ? 'This food QR code has expired.' : error.message);
+  let mealType;
+  let qrReference;
+  if (qrToken) {
+    try {
+      const qr = verifyQrToken(qrToken, 'food');
+      mealType = qr.meal_type;
+      qrReference = qr.jti;
+    } catch (error) {
+      return fail(res, 400, error.message === 'jwt expired' ? 'This food QR code has expired.' : error.message);
+    }
+  } else {
+    mealType = req.body.meal_type;
+    if (!meals.has(mealType)) return fail(res, 400, 'Choose a valid meal.');
+    try {
+      const clock = await getReviewClock();
+      const unlockedMeals = mealsUnlockedAt(clock.current_time);
+      if (!unlockedMeals.some((meal) => meal.mealType === mealType)) {
+        const scheduledMeal = unlockTimeFor(mealType);
+        return fail(res, 403, `${mealType} reviews open at ${scheduledMeal.unlockLabel}.`);
+      }
+      qrReference = 'CANTEEN_FIXED_QR';
+    } catch (error) {
+      return next(error);
+    }
   }
-  if (!meals.has(qr.meal_type)) return fail(res, 400, 'This food QR code has an invalid meal type.');
+  if (!meals.has(mealType)) return fail(res, 400, 'This food QR code has an invalid meal type.');
 
   try {
     await pool.execute(
       `INSERT INTO FOOD_REVIEW
        (student_id, warden_id, meal_type, qr_code_reference, food_item, rating, comments, review_date)
        VALUES (?, NULL, ?, ?, ?, ?, ?, CURDATE())`,
-      [req.user.id, qr.meal_type, qr.jti, foodItem, rating, comments]
+      [req.user.id, mealType, qrReference, foodItem, rating, comments]
     );
     return res.status(201).json({ message: 'Food review submitted successfully.' });
   } catch (error) {
     if (error.code === 'ER_DUP_ENTRY') {
-      return fail(res, 409, `You have already reviewed ${qr.meal_type.toLowerCase()} today.`);
+      return fail(res, 409, `You have already reviewed ${mealType.toLowerCase()} today.`);
     }
     return next(error);
   }

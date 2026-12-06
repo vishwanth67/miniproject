@@ -70,19 +70,11 @@
       </section>
 
       <section id="qr-section" class="dashboard-section" aria-labelledby="qr-heading" hidden>
-        <h2 id="qr-heading">Generate student QR codes</h2>
-        <p class="muted">Display the generated QR for students to scan. Codes expire after a short validity window.</p>
-        <button id="generate-attendance-qr" class="primary-button" type="button">Generate attendance QR</button>
-        <form id="food-qr-form" class="inline-form">
-          <div class="field">
-            <label for="food-meal-type">Meal</label>
-            <select id="food-meal-type" name="meal_type" required>
-              <option>Breakfast</option><option>Lunch</option><option>Dinner</option>
-            </select>
-          </div>
-          <button class="primary-button" type="submit">Generate food QR</button>
-        </form>
-        <div id="qr-result" class="qr-result" aria-live="polite"></div>
+        <h2 id="qr-heading">Permanent hostel QR codes</h2>
+        <p class="muted">Download and print each code once. Place the attendance code at the hostel entrance and the food code in the canteen.</p>
+        <p class="muted">Students must open the app using an address their phones can reach. If you use localhost, set APP_BASE_URL in .env to your computer's network address or the deployed website address.</p>
+        <p id="qr-base-url" class="filter-result"></p>
+        <div id="qr-result" class="record-list qr-result" aria-live="polite"></div>
       </section>
 
       <section id="complaints-section" class="dashboard-section" aria-labelledby="complaints-heading" hidden>
