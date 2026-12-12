@@ -2,6 +2,8 @@
 (() => {
   const sections = Array.from(document.querySelectorAll('.dashboard-section'));
   const pageMessage = document.getElementById('page-message');
+  const qrCanvas = document.createElement('canvas');
+  const qrCanvasContext = qrCanvas.getContext('2d', { willReadFrequently: true });
   let complaintsLoadId = 0;
   const qrState = {
     attendance: { scanned: false, token: '' },
@@ -95,6 +97,25 @@
     }
   }
 
+  function readQrCode(image, width, height) {
+    if (typeof window.jsQR !== 'function') {
+      throw new Error('The QR scanner could not load. Refresh the page and try again.');
+    }
+    if (!qrCanvasContext) {
+      throw new Error('This browser could not initialize the QR scanner.');
+    }
+    if (!width || !height) return null;
+
+    const scale = Math.min(1, 960 / width);
+    const scaledWidth = Math.max(1, Math.floor(width * scale));
+    const scaledHeight = Math.max(1, Math.floor(height * scale));
+    qrCanvas.width = scaledWidth;
+    qrCanvas.height = scaledHeight;
+    qrCanvasContext.drawImage(image, 0, 0, scaledWidth, scaledHeight);
+    const pixels = qrCanvasContext.getImageData(0, 0, scaledWidth, scaledHeight);
+    return window.jsQR(pixels.data, scaledWidth, scaledHeight, { inversionAttempts: 'attemptBoth' });
+  }
+
   async function acceptQrCode(feature, value) {
     const decoded = decodeQrValue(value.trim(), feature);
     stopQrScanner();
@@ -126,22 +147,17 @@
     status.textContent = '';
     delete status.dataset.kind;
 
-    if (!('BarcodeDetector' in window)) {
-      showMessage(status, 'QR scanning is not supported in this browser. Use your camera app to scan the hostel QR, or try a recent Chrome or Edge browser.', true);
-      return;
-    }
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      showMessage(status, 'Camera access is unavailable. Open this page over HTTPS or use localhost.', true);
+      showMessage(status, 'Live camera scanning is unavailable here. Use the image picker below, or open this page over HTTPS to scan with your camera.', true);
       return;
     }
 
     try {
-      const detector = new window.BarcodeDetector({ formats: ['qr_code'] });
       const stream = await navigator.mediaDevices.getUserMedia({
         audio: false,
         video: { facingMode: { ideal: 'environment' } }
       });
-      const active = { feature, stream, timer: 0, video, detector };
+      const active = { feature, stream, timer: 0, video };
       qrState.activeScanner = active;
       video.srcObject = stream;
       await video.play();
@@ -151,10 +167,12 @@
       const scanFrame = async () => {
         if (qrState.activeScanner !== active) return;
         try {
-          const [result] = await detector.detect(video);
+          const result = video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA
+            ? readQrCode(video, video.videoWidth, video.videoHeight)
+            : null;
           if (result) {
             try {
-              await acceptQrCode(feature, result.rawValue);
+              await acceptQrCode(feature, result.data);
             } catch (error) {
               stopQrScanner();
               showMessage(status, error.message, true);
@@ -178,27 +196,24 @@
   async function scanQrImage(feature, file) {
     if (!file) return;
     const status = document.getElementById(`${feature}-scan-status`);
-    if (!('BarcodeDetector' in window)) {
-      showMessage(status, 'Image scanning is not supported in this browser. Use a recent Chrome or Edge browser, or scan the hostel QR with your camera app.', true);
-      return;
-    }
-
+    const imageUrl = URL.createObjectURL(file);
     try {
-      const detector = new window.BarcodeDetector({ formats: ['qr_code'] });
-      const image = await window.createImageBitmap(file);
-      let result;
-      try {
-        [result] = await detector.detect(image);
-      } finally {
-        image.close();
-      }
+      const image = new Image();
+      await new Promise((resolve, reject) => {
+        image.onload = resolve;
+        image.onerror = () => reject(new Error('The selected image could not be opened.'));
+        image.src = imageUrl;
+      });
+      const result = readQrCode(image, image.naturalWidth, image.naturalHeight);
       if (!result) {
         showMessage(status, 'No QR code was found in that image. Choose a clearer photo and try again.', true);
         return;
       }
-      await acceptQrCode(feature, result.rawValue);
+      await acceptQrCode(feature, result.data);
     } catch (error) {
       showMessage(status, error.message || 'Could not scan that image.', true);
+    } finally {
+      URL.revokeObjectURL(imageUrl);
     }
   }
 

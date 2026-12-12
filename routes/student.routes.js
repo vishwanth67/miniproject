@@ -36,7 +36,7 @@ function validCoordinate(value, minimum, maximum) {
 async function getReviewClock() {
   const [rows] = await pool.query(
     `SELECT DATE_FORMAT(CURDATE(), '%Y-%m-%d') AS review_date,
-            TIME_FORMAT(CURTIME(), '%H:%i:%s') AS current_time`
+            TIME_FORMAT(CURTIME(), '%H:%i:%s') AS currentTime`
   );
   if (!rows.length) throw new Error('Could not read the current database date and time.');
   return rows[0];
@@ -227,8 +227,8 @@ router.get('/food-review-options', requireStudent, async (req, res, next) => {
     );
     return res.json({
       reviewDate: clock.review_date,
-      currentTime: clock.current_time,
-      availableMeals: mealsUnlockedAt(clock.current_time).map(({ mealType }) => mealType),
+      currentTime: clock.currentTime,
+      availableMeals: mealsUnlockedAt(clock.currentTime).map(({ mealType }) => mealType),
       reviewedMeals: reviews.map(({ meal_type }) => meal_type)
     });
   } catch (error) {
@@ -263,7 +263,7 @@ router.post('/food-reviews', requireStudent, async (req, res, next) => {
     if (!meals.has(mealType)) return fail(res, 400, 'Choose a valid meal.');
     try {
       const clock = await getReviewClock();
-      const unlockedMeals = mealsUnlockedAt(clock.current_time);
+      const unlockedMeals = mealsUnlockedAt(clock.currentTime);
       if (!unlockedMeals.some((meal) => meal.mealType === mealType)) {
         const scheduledMeal = unlockTimeFor(mealType);
         return fail(res, 403, `${mealType} reviews open at ${scheduledMeal.unlockLabel}.`);
