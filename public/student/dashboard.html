@@ -63,20 +63,41 @@
 
       <section id="attendance-section" class="dashboard-section" aria-labelledby="attendance-heading" hidden>
         <h2 id="attendance-heading">Mark attendance</h2>
-        <p class="muted">Scan the permanent QR at the hostel entrance, then tap below. Allow location access when your browser asks.</p>
+        <p class="muted">Scan the attendance QR at your hostel entrance, then confirm your check-in. Allow location access when your browser asks.</p>
         <p class="muted">Attendance can be marked once per day. Location access requires HTTPS, except when testing on localhost.</p>
-        <button id="mark-attendance" class="primary-button" type="button">Mark my attendance</button>
+        <div class="qr-entry">
+          <button id="attendance-scan-button" class="secondary-button" type="button">Scan attendance QR</button>
+          <div id="attendance-scanner" class="qr-reader" hidden>
+            <video id="attendance-video" playsinline muted></video>
+            <label for="attendance-qr-image">Or scan a photo of the QR code</label>
+            <input id="attendance-qr-image" type="file" accept="image/*" capture="environment">
+            <button id="attendance-scan-stop" class="link-button" type="button">Close scanner</button>
+          </div>
+          <p id="attendance-scan-status" class="inline-message" role="status" aria-live="polite"></p>
+        </div>
+        <button id="mark-attendance" class="primary-button" type="button" disabled>Mark my attendance</button>
         <p id="attendance-message" class="inline-message" role="status" aria-live="polite"></p>
       </section>
 
       <section id="food-section" class="dashboard-section" aria-labelledby="food-heading" hidden>
         <h2 id="food-heading">Review food</h2>
-        <p class="muted">Scan the permanent canteen QR, then choose a meal that has unlocked. Choices follow hostel server time and reset each day.</p>
+        <p class="muted">Scan the canteen QR to unlock today's food reviews. Choices follow hostel server time and reset each day.</p>
         <p class="muted">Breakfast opens at 7:30 AM, lunch at 12:30 PM, and dinner at 7:30 PM. Earlier meals remain available for the rest of that day.</p>
+        <div class="qr-entry">
+          <button id="food-scan-button" class="secondary-button" type="button">Scan canteen QR</button>
+          <div id="food-scanner" class="qr-reader" hidden>
+            <video id="food-video" playsinline muted></video>
+            <label for="food-qr-image">Or scan a photo of the QR code</label>
+            <input id="food-qr-image" type="file" accept="image/*" capture="environment">
+            <button id="food-scan-stop" class="link-button" type="button">Close scanner</button>
+          </div>
+          <p id="food-scan-status" class="inline-message" role="status" aria-live="polite"></p>
+        </div>
         <p id="food-review-date" class="filter-result" aria-live="polite"></p>
         <div id="food-meal-options" class="record-list"></div>
         <form id="food-form" hidden>
           <input id="food-meal-type" name="meal_type" type="hidden">
+          <input id="food-qr-token" name="qrToken" type="hidden">
           <p id="food-meal" class="muted"></p>
           <div class="field">
             <label for="food-item">Food item</label>

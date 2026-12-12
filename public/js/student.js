@@ -3,6 +3,11 @@
   const sections = Array.from(document.querySelectorAll('.dashboard-section'));
   const pageMessage = document.getElementById('page-message');
   let complaintsLoadId = 0;
+  const qrState = {
+    attendance: { scanned: false, token: '' },
+    food: { scanned: false, token: '', mealType: '' },
+    activeScanner: null
+  };
 
   function showMessage(element, text, isError = false) {
     element.textContent = text;
@@ -23,6 +28,7 @@
   }
 
   function openSection(id) {
+    stopQrScanner();
     for (const section of sections) section.hidden = section.id !== id;
     for (const button of document.querySelectorAll('[data-section]')) {
       if (button.dataset.section === id) button.setAttribute('aria-current', 'page');
@@ -31,6 +37,169 @@
     pageMessage.textContent = '';
     delete pageMessage.dataset.kind;
     document.getElementById(id).scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function stopQrScanner(feature) {
+    const scanner = qrState.activeScanner;
+    if (scanner && (!feature || scanner.feature === feature)) {
+      window.clearTimeout(scanner.timer);
+      for (const track of scanner.stream.getTracks()) track.stop();
+      scanner.video.pause();
+      scanner.video.srcObject = null;
+      document.getElementById(`${scanner.feature}-scanner`).hidden = true;
+      qrState.activeScanner = null;
+    }
+    if (feature) document.getElementById(`${feature}-scanner`).hidden = true;
+  }
+
+  function decodeQrValue(value, feature) {
+    let url;
+    try {
+      url = new URL(value);
+    } catch (error) {
+      url = null;
+    }
+
+    if (url) {
+      if (
+        url.origin !== window.location.origin
+        || url.pathname !== '/student/dashboard.html'
+        || url.searchParams.get('feature') !== feature
+      ) {
+        throw new Error(`This QR code is not for ${feature === 'food' ? 'food reviews' : 'attendance'}.`);
+      }
+      return { token: '', mealType: '' };
+    }
+
+    const parts = value.split('.');
+    if (parts.length !== 3 || !parts[1]) {
+      throw new Error('This QR code is not recognized. Scan the QR displayed for this hostel feature.');
+    }
+
+    try {
+      const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+      const payload = JSON.parse(window.atob(base64.padEnd(Math.ceil(base64.length / 4) * 4, '=')));
+      const expectedType = feature === 'food' ? 'food' : 'attendance';
+      if (payload.type !== expectedType) {
+        throw new Error(`This QR code is not for ${feature === 'food' ? 'food reviews' : 'attendance'}.`);
+      }
+      if (feature === 'food' && !['Breakfast', 'Lunch', 'Dinner'].includes(payload.meal_type)) {
+        throw new Error('This food QR code does not contain a valid meal.');
+      }
+      return { token: value, mealType: feature === 'food' ? payload.meal_type : '' };
+    } catch (error) {
+      if (error instanceof SyntaxError) {
+        throw new Error('This QR code could not be read. Try scanning it again.');
+      }
+      throw error;
+    }
+  }
+
+  async function acceptQrCode(feature, value) {
+    const decoded = decodeQrValue(value.trim(), feature);
+    stopQrScanner();
+
+    if (feature === 'attendance') {
+      qrState.attendance.scanned = true;
+      qrState.attendance.token = decoded.token;
+      document.getElementById('mark-attendance').disabled = false;
+      showMessage(document.getElementById('attendance-scan-status'), 'Attendance QR scanned. Confirm below to share your location and check in.');
+      return;
+    }
+
+    qrState.food.scanned = true;
+    qrState.food.token = decoded.token;
+    qrState.food.mealType = decoded.mealType;
+    showMessage(
+      document.getElementById('food-scan-status'),
+      decoded.mealType ? `${decoded.mealType} QR scanned. Choose that meal to continue.` : 'Canteen QR scanned. Choose a meal to continue.'
+    );
+    await loadFoodReviewOptions();
+  }
+
+  async function startQrScanner(feature) {
+    stopQrScanner();
+    const scanner = document.getElementById(`${feature}-scanner`);
+    const status = document.getElementById(`${feature}-scan-status`);
+    const video = document.getElementById(`${feature}-video`);
+    scanner.hidden = false;
+    status.textContent = '';
+    delete status.dataset.kind;
+
+    if (!('BarcodeDetector' in window)) {
+      showMessage(status, 'QR scanning is not supported in this browser. Use your camera app to scan the hostel QR, or try a recent Chrome or Edge browser.', true);
+      return;
+    }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      showMessage(status, 'Camera access is unavailable. Open this page over HTTPS or use localhost.', true);
+      return;
+    }
+
+    try {
+      const detector = new window.BarcodeDetector({ formats: ['qr_code'] });
+      const stream = await navigator.mediaDevices.getUserMedia({
+        audio: false,
+        video: { facingMode: { ideal: 'environment' } }
+      });
+      const active = { feature, stream, timer: 0, video, detector };
+      qrState.activeScanner = active;
+      video.srcObject = stream;
+      await video.play();
+
+      showMessage(status, 'Point your camera at the hostel QR code.');
+
+      const scanFrame = async () => {
+        if (qrState.activeScanner !== active) return;
+        try {
+          const [result] = await detector.detect(video);
+          if (result) {
+            try {
+              await acceptQrCode(feature, result.rawValue);
+            } catch (error) {
+              stopQrScanner();
+              showMessage(status, error.message, true);
+            }
+            return;
+          }
+        } catch (error) {
+          stopQrScanner();
+          showMessage(status, `Could not read the camera image: ${error.message}`, true);
+          return;
+        }
+        active.timer = window.setTimeout(scanFrame, 180);
+      };
+      scanFrame();
+    } catch (error) {
+      stopQrScanner();
+      showMessage(status, `Could not start the camera: ${error.message}`, true);
+    }
+  }
+
+  async function scanQrImage(feature, file) {
+    if (!file) return;
+    const status = document.getElementById(`${feature}-scan-status`);
+    if (!('BarcodeDetector' in window)) {
+      showMessage(status, 'Image scanning is not supported in this browser. Use a recent Chrome or Edge browser, or scan the hostel QR with your camera app.', true);
+      return;
+    }
+
+    try {
+      const detector = new window.BarcodeDetector({ formats: ['qr_code'] });
+      const image = await window.createImageBitmap(file);
+      let result;
+      try {
+        [result] = await detector.detect(image);
+      } finally {
+        image.close();
+      }
+      if (!result) {
+        showMessage(status, 'No QR code was found in that image. Choose a clearer photo and try again.', true);
+        return;
+      }
+      await acceptQrCode(feature, result.rawValue);
+    } catch (error) {
+      showMessage(status, error.message || 'Could not scan that image.', true);
+    }
   }
 
   async function loadProfile() {
@@ -54,6 +223,10 @@
   function markAttendance() {
     const output = document.getElementById('attendance-message');
     const button = document.getElementById('mark-attendance');
+    if (!qrState.attendance.scanned) {
+      showMessage(output, 'Scan the attendance QR code first.', true);
+      return;
+    }
     if (!navigator.geolocation) {
       showMessage(output, 'This browser does not support GPS location.', true);
       return;
@@ -66,7 +239,11 @@
         try {
           const result = await HostelApi.request('/api/student/attendance', {
             method: 'POST',
-            body: { latitude: coords.latitude, longitude: coords.longitude }
+            body: {
+              latitude: coords.latitude,
+              longitude: coords.longitude,
+              qrToken: qrState.attendance.token || undefined
+            }
           });
           showMessage(output, result.message);
         } catch (error) {
@@ -217,12 +394,20 @@
     dateLabel.textContent = `Today's reviews - ${options.reviewDate} (hostel time: ${options.currentTime})`;
     container.replaceChildren();
 
-    if (!options.availableMeals.length) {
+    if (!qrState.food.scanned) {
+      container.append(element('p', 'muted', "Scan the canteen QR above to see today's available meals."));
+      return;
+    }
+
+    const availableMeals = qrState.food.mealType
+      ? [qrState.food.mealType]
+      : options.availableMeals;
+    if (!availableMeals.length) {
       container.append(element('p', 'muted', 'Food reviews open with Breakfast at 7:30 AM.'));
       return;
     }
 
-    for (const mealType of options.availableMeals) {
+    for (const mealType of availableMeals) {
       const card = element('article', 'record-card');
       card.append(element('h3', '', mealType));
       const button = element(
@@ -236,6 +421,7 @@
         const form = document.getElementById('food-form');
         form.reset();
         document.getElementById('food-meal-type').value = mealType;
+        document.getElementById('food-qr-token').value = qrState.food.token;
         document.getElementById('food-meal').textContent =
           `${mealType} review for ${options.reviewDate}. You can submit one review for this meal today.`;
         form.hidden = false;
@@ -250,6 +436,18 @@
     button.addEventListener('click', () => openSection(button.dataset.section));
   }
   document.getElementById('logout').addEventListener('click', HostelApi.logout);
+  document.getElementById('attendance-scan-button').addEventListener('click', () => startQrScanner('attendance'));
+  document.getElementById('food-scan-button').addEventListener('click', () => startQrScanner('food'));
+  document.getElementById('attendance-scan-stop').addEventListener('click', () => stopQrScanner('attendance'));
+  document.getElementById('food-scan-stop').addEventListener('click', () => stopQrScanner('food'));
+  document.getElementById('attendance-qr-image').addEventListener('change', (event) => {
+    scanQrImage('attendance', event.currentTarget.files[0]);
+    event.currentTarget.value = '';
+  });
+  document.getElementById('food-qr-image').addEventListener('change', (event) => {
+    scanQrImage('food', event.currentTarget.files[0]);
+    event.currentTarget.value = '';
+  });
   document.getElementById('mark-attendance').addEventListener('click', markAttendance);
   document.getElementById('cancel-food-review').addEventListener('click', () => {
     document.getElementById('food-form').reset();
@@ -329,8 +527,17 @@
   });
 
   const requestedFeature = new URLSearchParams(window.location.search).get('feature');
-  if (requestedFeature === 'attendance') openSection('attendance-section');
-  if (requestedFeature === 'food') openSection('food-section');
+  if (requestedFeature === 'attendance') {
+    qrState.attendance.scanned = true;
+    document.getElementById('mark-attendance').disabled = false;
+    showMessage(document.getElementById('attendance-scan-status'), 'Attendance QR opened. Confirm below to share your location and check in.');
+    openSection('attendance-section');
+  }
+  if (requestedFeature === 'food') {
+    qrState.food.scanned = true;
+    showMessage(document.getElementById('food-scan-status'), 'Canteen QR opened. Choose an available meal below.');
+    openSection('food-section');
+  }
 
   Promise.all([loadProfile(), loadComplaints(), loadLeaves(), loadFoodReviews(), loadFoodReviewOptions()])
     .catch((error) => showMessage(pageMessage, error.message, true));
