@@ -173,7 +173,7 @@ h2 { font-size: 1.15rem; }
 }
 
 .role-button:hover { transform: translateY(-2px); border-color: #b7c8df; box-shadow: 0 0.5rem 1.2rem rgb(29 48 78 / 8%); }
-.role-button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 18%, transparent); }
+.role-button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); box-shadow: 0 0 0 2px rgb(49 95 168 / 18%); }
 
 .role-icon {
   display: grid;
@@ -314,7 +314,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--accent); }
 }
 
 .student-nav button:hover { color: var(--accent-dark); background: var(--accent-soft); transform: translateY(-1px); }
-.student-nav button[aria-current="page"] { color: var(--accent-dark); border-color: color-mix(in srgb, var(--accent) 24%, white); background: var(--accent-soft); }
+.student-nav button[aria-current="page"] { color: var(--accent-dark); border-color: #cbd7ea; background: var(--accent-soft); }
 
 .dashboard-section {
   margin: 1.15rem 0;
@@ -339,10 +339,10 @@ input:focus, select:focus, textarea:focus { border-color: var(--accent); }
 .dashboard-section input:focus, .dashboard-section select:focus, .dashboard-section textarea:focus {
   border-color: var(--accent);
   background: #fff;
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 14%, transparent);
+  box-shadow: 0 0 0 3px rgb(49 95 168 / 14%);
 }
 
-.primary-button { color: #fff; background: linear-gradient(135deg, var(--accent-dark), var(--accent)); box-shadow: 0 0.35rem 0.85rem color-mix(in srgb, var(--accent) 18%, transparent); }
+.primary-button { color: #fff; background: linear-gradient(135deg, var(--accent-dark), var(--accent)); box-shadow: 0 0.35rem 0.85rem rgb(49 95 168 / 18%); }
 .primary-button:hover, .danger-button:hover { filter: brightness(1.06); transform: translateY(-1px); }
 .record-card a.primary-button { display: inline-flex; align-items: center; text-decoration: none; }
 .secondary-button { color: var(--accent-dark); background: var(--accent-soft); }
@@ -502,18 +502,18 @@ body {
 }
 
 .auth-workspace {
-  border-color: color-mix(in srgb, var(--accent) 20%, #e5eaf2);
+  border-color: #ccd9eb;
   background:
     linear-gradient(145deg, rgb(255 255 255 / 96%), rgb(249 251 255 / 94%));
   box-shadow:
     0 1.2rem 3.2rem rgb(29 48 78 / 12%),
-    0 0.25rem 0.9rem color-mix(in srgb, var(--accent) 8%, transparent);
+    0 0.25rem 0.9rem rgb(49 95 168 / 8%);
 }
 
 .auth-highlight-number {
-  border-color: color-mix(in srgb, var(--accent) 18%, #dfe7f3);
+  border-color: #d0dcef;
   background: linear-gradient(145deg, #fff, var(--accent-soft));
-  box-shadow: 0 0.35rem 0.9rem color-mix(in srgb, var(--accent) 8%, transparent);
+  box-shadow: 0 0.35rem 0.9rem rgb(49 95 168 / 8%);
 }
 
 .role-button:nth-child(1) {
@@ -548,8 +548,8 @@ body {
 
 .dashboard-body {
   background:
-    radial-gradient(circle at 4% 8%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 26rem),
-    radial-gradient(circle at 96% 84%, color-mix(in srgb, var(--accent) 8%, transparent), transparent 28rem),
+    radial-gradient(circle at 4% 8%, rgb(49 95 168 / 12%), transparent 26rem),
+    radial-gradient(circle at 96% 84%, rgb(49 95 168 / 8%), transparent 28rem),
     linear-gradient(135deg, #fbfcff 0%, #f2f6fb 55%, #f7faf8 100%);
 }
 
@@ -590,18 +590,18 @@ body {
 }
 
 .student-nav {
-  border-color: color-mix(in srgb, var(--accent) 16%, #e1e8f1);
+  border-color: #dde5f0;
   background:
-    linear-gradient(90deg, color-mix(in srgb, var(--accent) 4%, white), rgb(255 255 255 / 94%));
+    linear-gradient(90deg, #f2f5fb, rgb(255 255 255 / 94%));
 }
 
 .dashboard-section {
   position: relative;
   overflow: hidden;
-  border-color: color-mix(in srgb, var(--accent) 13%, #e1e8f1);
+  border-color: #d8e2ef;
   background:
-    linear-gradient(145deg, rgb(255 255 255 / 98%), color-mix(in srgb, var(--accent-soft) 24%, white));
-  box-shadow: 0 0.75rem 2rem color-mix(in srgb, var(--accent) 8%, rgb(28 50 82 / 7%));
+    linear-gradient(145deg, rgb(255 255 255 / 98%), #edf3fb);
+  box-shadow: 0 0.75rem 2rem rgb(49 95 168 / 8%);
 }
 
 .dashboard-section::before {
@@ -619,18 +619,18 @@ body {
 }
 
 .record-card {
-  border-color: color-mix(in srgb, var(--accent) 13%, #e3e9f2);
-  border-top: 0.22rem solid color-mix(in srgb, var(--accent) 70%, #fff);
+  border-color: #dae4f0;
+  border-top: 0.22rem solid #aebfdc;
   background:
-    linear-gradient(145deg, #fff 60%, color-mix(in srgb, var(--accent-soft) 35%, white));
-  box-shadow: 0 0.45rem 1.2rem color-mix(in srgb, var(--accent) 7%, rgb(29 51 82 / 5%));
+    linear-gradient(145deg, #fff 60%, #edf3fb);
+  box-shadow: 0 0.45rem 1.2rem rgb(49 95 168 / 7%);
   transition: transform 160ms ease, box-shadow 160ms ease, border-color 160ms ease;
 }
 
 .record-card:hover {
   transform: translateY(-2px);
-  border-color: color-mix(in srgb, var(--accent) 28%, #e3e9f2);
-  box-shadow: 0 0.8rem 1.6rem color-mix(in srgb, var(--accent) 12%, rgb(29 51 82 / 7%));
+  border-color: #becce2;
+  box-shadow: 0 0.8rem 1.6rem rgb(49 95 168 / 12%);
 }
 
 .record-card h3 {
@@ -639,25 +639,25 @@ body {
 
 .profile-grid > div,
 .record-details > div {
-  border-color: color-mix(in srgb, var(--accent) 10%, #e9eef5);
+  border-color: #dfe7f2;
   background:
-    linear-gradient(145deg, #fff, color-mix(in srgb, var(--accent-soft) 34%, #f8fafc));
+    linear-gradient(145deg, #fff, #eef3f9);
 }
 
 .compact-form,
 .edit-form {
-  border-color: color-mix(in srgb, var(--accent) 18%, #dfe6ef);
+  border-color: #d0deed;
   background:
-    linear-gradient(145deg, #fff, color-mix(in srgb, var(--accent-soft) 32%, #f6f8fc));
+    linear-gradient(145deg, #fff, #edf3fa);
 }
 
 .qr-reader {
-  border-color: color-mix(in srgb, var(--accent) 18%, #dfe6ef);
+  border-color: #d0deed;
   background: linear-gradient(145deg, #fff, var(--accent-soft));
 }
 
 .alert-banner {
-  border-color: color-mix(in srgb, var(--accent) 20%, #d5deef);
+  border-color: #ccd7ee;
   background: linear-gradient(90deg, var(--accent-soft), #eef7ff);
 }
 
@@ -777,23 +777,23 @@ body {
 
 .dashboard-section {
   border-width: 1px;
-  box-shadow: 0 0.8rem 2.1rem color-mix(in srgb, var(--accent) 11%, rgb(28 50 82 / 8%));
+  box-shadow: 0 0.8rem 2.1rem rgb(49 95 168 / 11%);
 }
 
 .record-card {
   background:
-    linear-gradient(145deg, #fff 48%, color-mix(in srgb, var(--accent-soft) 58%, white));
-  box-shadow: 0 0.55rem 1.35rem color-mix(in srgb, var(--accent) 10%, rgb(29 51 82 / 6%));
+    linear-gradient(145deg, #fff 48%, #e5edf8);
+  box-shadow: 0 0.55rem 1.35rem rgb(49 95 168 / 10%);
 }
 
 .profile-grid > div,
 .record-details > div {
   background:
-    linear-gradient(145deg, #fff 35%, color-mix(in srgb, var(--accent-soft) 62%, #f8fafc));
+    linear-gradient(145deg, #fff 35%, #edf3f9);
 }
 
 .compact-form,
 .edit-form {
   background:
-    linear-gradient(145deg, #fff 35%, color-mix(in srgb, var(--accent-soft) 58%, #f6f8fc));
+    linear-gradient(145deg, #fff 35%, #edf3fa);
 }

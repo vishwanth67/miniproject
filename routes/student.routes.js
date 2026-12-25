@@ -12,7 +12,7 @@ const { verifyQrToken } = require('../utils/qr');
 const { mealsUnlockedAt, unlockTimeFor } = require('../utils/meal-schedule');
 
 const router = express.Router();
-const categories = new Set(['Room', 'Water', 'Electricity', 'Cleanliness', 'Food', 'Other']);
+const categories = new Set(['Room', 'Water', 'Electricity', 'Cleanliness', 'Other']);
 const meals = new Set(['Breakfast', 'Lunch', 'Dinner']);
 const requireStudent = [verifyToken, requireRole('student')];
 const uploadsDirectory = path.join(__dirname, '..', 'uploads');
@@ -70,6 +70,95 @@ function formatDateTime(value) {
   return `${year}-${month}-${day} ${hour}:${minute}:${second}`;
 }
 
+function attendanceLocationStatus(latitude, longitude, blockLocation) {
+  const distance = haversineDistanceMeters(
+    Number(latitude),
+    Number(longitude),
+    blockLocation.lat,
+    blockLocation.lng
+  );
+  return {
+    status: distance <= blockLocation.radiusMeters ? 'Present' : 'Absent',
+    distanceMeters: Math.round(distance)
+  };
+}
+
+function collegeDayEnded() {
+  const parts = new Intl.DateTimeFormat('en-IN', {
+    timeZone: 'Asia/Kolkata',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false
+  }).formatToParts(new Date());
+  const hour = Number(parts.find((part) => part.type === 'hour')?.value || 0);
+  const minute = Number(parts.find((part) => part.type === 'minute')?.value || 0);
+  const minutes = (hour * 60) + minute;
+  return minutes >= (16 * 60) + 15;
+}
+
+router.post('/attendance/location', requireStudent, async (req, res, next) => {
+  const { latitude, longitude } = req.body;
+  if (!validCoordinate(latitude, -90, 90) || !validCoordinate(longitude, -180, 180)) {
+    return fail(res, 400, 'A valid GPS location is required to update attendance.');
+  }
+
+  try {
+    const [students] = await pool.execute(
+      `SELECT r.block
+       FROM STUDENT s
+       JOIN ROOM r ON r.room_id = s.room_id
+       WHERE s.student_id = ?`,
+      [req.user.id]
+    );
+    if (students.length !== 1) return fail(res, 404, 'Student room assignment was not found.');
+
+    const blockLocation = blocks.MCA || blocks[students[0].block];
+    if (!blockLocation) return fail(res, 500, 'GPS coordinates are not configured for your block.');
+
+    const locationResult = attendanceLocationStatus(latitude, longitude, blockLocation);
+    const ended = collegeDayEnded();
+    let status = locationResult.status;
+
+    if (ended) {
+      const [records] = await pool.execute(
+        `SELECT location_status FROM ATTENDANCE
+         WHERE student_id = ? AND attendance_date = CURDATE()`,
+        [req.user.id]
+      );
+      if (!records.length) return fail(res, 404, 'No attendance record exists for today.');
+      status = records[0].location_status;
+      await pool.execute(
+        `UPDATE ATTENDANCE
+         SET latitude = ?, longitude = ?
+         WHERE student_id = ? AND attendance_date = CURDATE()`,
+        [Number(latitude), Number(longitude), req.user.id]
+      );
+    } else {
+      status = locationResult.status;
+      const [result] = await pool.execute(
+        `UPDATE ATTENDANCE
+         SET location_status = ?, latitude = ?, longitude = ?
+         WHERE student_id = ? AND attendance_date = CURDATE()`,
+        [status, Number(latitude), Number(longitude), req.user.id]
+      );
+      if (result.affectedRows !== 1) return fail(res, 404, 'No attendance record exists for today.');
+    }
+
+    return res.json({
+      status,
+      distanceMeters: locationResult.distanceMeters,
+      lockedAfterCollegeHours: ended,
+      message: ended
+        ? 'College day ended at 4:15 PM. Leaving the block is no longer treated as absence.'
+        : status === 'Present'
+          ? `Student is present in the block (${locationResult.distanceMeters} m from the configured center).`
+          : `Student is outside the block and marked absent (${locationResult.distanceMeters} m from the configured center).`
+    });
+  } catch (error) {
+    return next(error);
+  }
+});
+
 router.post('/attendance', requireStudent, async (req, res, next) => {
   const { qrToken, latitude, longitude } = req.body;
   if (!validCoordinate(latitude, -90, 90) || !validCoordinate(longitude, -180, 180)) {
@@ -95,31 +184,40 @@ router.post('/attendance', requireStudent, async (req, res, next) => {
     );
     if (students.length !== 1) return fail(res, 404, 'Student room assignment was not found.');
 
-    const blockLocation = blocks[students[0].block];
+    const blockLocation = blocks.MCA || blocks[students[0].block];
     if (!blockLocation) return fail(res, 500, 'GPS coordinates are not configured for your block.');
 
-    const distance = haversineDistanceMeters(
-      Number(latitude),
-      Number(longitude),
-      blockLocation.lat,
-      blockLocation.lng
+    const locationResult = attendanceLocationStatus(latitude, longitude, blockLocation);
+    const status = collegeDayEnded() ? 'Present' : locationResult.status;
+    const [existing] = await pool.execute(
+      `SELECT attendance_id FROM ATTENDANCE
+       WHERE student_id = ? AND attendance_date = CURDATE()`,
+      [req.user.id]
     );
-    if (distance > blockLocation.radiusMeters) {
-      return fail(res, 403, 'You are not at your block.');
+    if (existing.length) {
+      await pool.execute(
+        `UPDATE ATTENDANCE
+         SET location_status = ?, latitude = ?, longitude = ?, qr_code_reference = ?
+         WHERE attendance_id = ?`,
+        [status, Number(latitude), Number(longitude), qrReference, existing[0].attendance_id]
+      );
+    } else {
+      await pool.execute(
+        `INSERT INTO ATTENDANCE
+         (student_id, warden_id, attendance_date, attendance_time, qr_code_reference,
+          location_status, latitude, longitude)
+         VALUES (?, NULL, CURDATE(), CURTIME(), ?, ?, ?, ?)`,
+        [req.user.id, qrReference, status, Number(latitude), Number(longitude)]
+      );
     }
-
-    await pool.execute(
-      `INSERT INTO ATTENDANCE
-       (student_id, warden_id, attendance_date, attendance_time, qr_code_reference,
-        location_status, latitude, longitude)
-       VALUES (?, NULL, CURDATE(), CURTIME(), ?, 'Inside block', ?, ?)`,
-      [req.user.id, qrReference, Number(latitude), Number(longitude)]
-    );
-    return res.status(201).json({ message: 'Attendance marked successfully.' });
+    return res.status(existing.length ? 200 : 201).json({
+      status,
+      distanceMeters: locationResult.distanceMeters,
+      message: status === 'Present'
+        ? `Student is present inside the configured MCA block range (${locationResult.distanceMeters} m from center).`
+        : `Attendance recorded as absent; distance is ${locationResult.distanceMeters} m from the configured MCA block center.`
+    });
   } catch (error) {
-    if (error.code === 'ER_DUP_ENTRY') {
-      return fail(res, 409, 'Attendance has already been marked for today.');
-    }
     return next(error);
   }
 });

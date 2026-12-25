@@ -58,7 +58,7 @@ CREATE TABLE IF NOT EXISTS ATTENDANCE (
   attendance_date DATE NOT NULL,
   attendance_time TIME NOT NULL,
   qr_code_reference VARCHAR(100) NOT NULL,
-  location_status ENUM('Inside block') NOT NULL,
+  location_status ENUM('Inside block', 'Outside block', 'Present', 'Absent') NOT NULL,
   latitude DECIMAL(9,6) NOT NULL,
   longitude DECIMAL(9,6) NOT NULL,
   PRIMARY KEY (attendance_id),
@@ -68,6 +68,18 @@ CREATE TABLE IF NOT EXISTS ATTENDANCE (
   CONSTRAINT fk_attendance_warden FOREIGN KEY (warden_id)
     REFERENCES WARDEN (warden_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+ALTER TABLE ATTENDANCE
+  MODIFY location_status ENUM('Inside block', 'Outside block', 'Present', 'Absent') NOT NULL;
+
+UPDATE ATTENDANCE
+SET location_status = CASE
+  WHEN location_status = 'Inside block' THEN 'Present'
+  ELSE 'Absent'
+END;
+
+ALTER TABLE ATTENDANCE
+  MODIFY location_status ENUM('Present', 'Absent') NOT NULL;
 
 CREATE TABLE IF NOT EXISTS COMPLAINT (
   complaint_id INT UNSIGNED NOT NULL AUTO_INCREMENT,

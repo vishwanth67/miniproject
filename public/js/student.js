@@ -5,6 +5,7 @@
   const qrCanvas = document.createElement('canvas');
   const qrCanvasContext = qrCanvas.getContext('2d', { willReadFrequently: true });
   let complaintsLoadId = 0;
+  let attendanceLocationWatchId = null;
   const qrState = {
     attendance: { scanned: false, token: '' },
     food: { scanned: false, token: '', mealType: '' },
@@ -261,6 +262,7 @@
             }
           });
           showMessage(output, result.message);
+          startAttendanceLocationTracking(output);
         } catch (error) {
           showMessage(output, error.message, true);
         } finally {
@@ -277,6 +279,31 @@
         button.disabled = false;
       },
       { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
+    );
+  }
+
+  function startAttendanceLocationTracking(output) {
+    if (!navigator.geolocation || attendanceLocationWatchId !== null) return;
+    attendanceLocationWatchId = navigator.geolocation.watchPosition(
+      async ({ coords }) => {
+        try {
+          const result = await HostelApi.request('/api/student/attendance/location', {
+            method: 'POST',
+            body: { latitude: coords.latitude, longitude: coords.longitude }
+          });
+          showMessage(output, result.lockedAfterCollegeHours
+            ? `${result.status} - college ended at 4:15 PM (${result.distanceMeters} m from the MCA block center).`
+            : result.status === 'Present'
+              ? `Present - you are inside the MCA block range (${result.distanceMeters} m from center).`
+              : `Absent - you are ${result.distanceMeters} m from the MCA block center.`);
+        } catch (error) {
+          showMessage(output, error.message, true);
+        }
+      },
+      (error) => {
+        showMessage(output, 'Location tracking stopped: ' + (error.message || 'unable to read GPS.'), true);
+      },
+      { enableHighAccuracy: true, maximumAge: 1000, timeout: 15000 }
     );
   }
 
