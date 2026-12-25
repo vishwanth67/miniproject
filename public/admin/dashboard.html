@@ -9,34 +9,109 @@
   <body class="dashboard-body" data-dashboard-role="admin">
     <main class="dashboard">
       <header class="dashboard-header">
-        <div>
+        <div class="dashboard-header-content">
           <p class="eyebrow admin-eyebrow">Smart Hostel Management</p>
           <h1>Admin Dashboard</h1>
           <p id="welcome" class="muted">Loading your profile...</p>
+          <div class="header-actions">
+            <span class="header-chip">Campus Oversight &amp; People</span>
+            <button id="logout" class="secondary-button" type="button">Log out</button>
+          </div>
         </div>
-        <button id="logout" class="secondary-button" type="button">Log out</button>
+        <div class="dashboard-header-media" aria-hidden="true">
+          <img src="/images/admin-campus.jpg" alt="">
+          <span>Complete campus residence view</span>
+        </div>
       </header>
 
       <nav class="student-nav" aria-label="Admin features">
-        <button type="button" data-section="admin-profile" aria-current="page">My profile</button>
-        <button type="button" data-section="wardens-section">Wardens</button>
-        <button type="button" data-section="students-section">Students</button>
-        <button type="button" data-section="attendance-section">Attendance</button>
-        <button type="button" data-section="complaints-section">Complaints</button>
-        <button type="button" data-section="food-reviews-section">Food reviews</button>
-        <button type="button" data-section="leaves-section">Leave requests</button>
+        <button type="button" data-section="admin-profile" aria-current="page">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="8" r="3.5"></circle><path d="M5 20a7 7 0 0 1 14 0"></path></svg>
+          My profile
+        </button>
+        <button type="button" data-section="wardens-section">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3 20 6v5.3c0 4.5-3.1 7.8-8 9.7-4.9-1.9-8-5.2-8-9.7V6z"></path><path d="m8.5 12 2.2 2.2 4.8-5"></path></svg>
+          Wardens
+        </button>
+        <button type="button" data-section="students-section">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="9" cy="8" r="3"></circle><path d="M3 20a6 6 0 0 1 12 0M16 6a2.5 2.5 0 0 1 0 5M17 14a4.5 4.5 0 0 1 4 4.5V20"></path></svg>
+          Students
+        </button>
+        <button type="button" data-section="attendance-section">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
+          Attendance
+        </button>
+        <button type="button" data-section="complaints-section">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 9v4m0 4h.01M10.3 3.9 2.2 18a2 2 0 0 0 1.7 3h16.2a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"></path></svg>
+          Complaints
+        </button>
+        <button type="button" data-section="food-reviews-section">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 3v7a3 3 0 0 0 6 0V3M7 10v11M16 3c0 3 2 5 2 8v10M16 3c2 0 4 2.5 4 6s-2 4-2 4"></path></svg>
+          Food reviews
+        </button>
+        <button type="button" data-section="leaves-section">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M16 3v4M8 3v4M3 10h18"></path></svg>
+          Leave requests
+        </button>
       </nav>
 
       <p class="banner" id="page-message" role="status" aria-live="polite"></p>
 
       <section id="admin-profile" class="dashboard-section" aria-labelledby="profile-heading">
-        <h2 id="profile-heading">My profile</h2>
-        <div id="profile-details" class="profile-grid"></div>
+        <div class="section-split">
+          <div>
+            <h2 id="profile-heading">My profile</h2>
+            <p class="muted">Oversee wardens, onboard students into available rooms, and monitor hostel activity across every block.</p>
+            <div id="profile-details" class="profile-grid"></div>
+
+            <div class="quick-actions-grid" aria-label="Quick management">
+              <button type="button" class="quick-action-tile tile--blue" data-section="wardens-section">
+                <strong>Manage Wardens</strong>
+                <span>Add or update warden records</span>
+              </button>
+              <button type="button" class="quick-action-tile tile--violet" data-section="students-section">
+                <strong>Manage Students</strong>
+                <span>Onboard students &amp; assign rooms</span>
+              </button>
+              <button type="button" class="quick-action-tile tile--emerald" data-section="attendance-section">
+                <strong>Monitor Attendance</strong>
+                <span>Review daily check-ins by date</span>
+              </button>
+              <button type="button" class="quick-action-tile tile--coral" data-section="complaints-section">
+                <strong>Track Complaints</strong>
+                <span>Filter by status and category</span>
+              </button>
+            </div>
+          </div>
+
+          <aside class="visual-card visual-card--blue">
+            <div class="visual-card-media">
+              <img src="/images/admin-campus.jpg" alt="Aerial golden hour view of the university residential campus">
+              <span class="visual-card-tag">Campus Overview</span>
+            </div>
+            <div class="visual-card-body">
+              <h3>Central hostel administration</h3>
+              <p>Pre-register staff and students securely so they can activate their accounts using their official hostel details.</p>
+              <ul class="tip-list">
+                <li><span class="tip-dot tip-dot--blue" aria-hidden="true"></span>Add wardens before they register a password</li>
+                <li><span class="tip-dot tip-dot--violet" aria-hidden="true"></span>Students require an available room on creation</li>
+                <li><span class="tip-dot tip-dot--amber" aria-hidden="true"></span>Filter complaints, meals &amp; leaves read-only</li>
+              </ul>
+            </div>
+          </aside>
+        </div>
       </section>
 
       <section id="wardens-section" class="dashboard-section" aria-labelledby="wardens-heading" hidden>
-        <h2 id="wardens-heading">Warden management</h2>
-        <p class="muted">Add a warden record first. They can create their password by registering with the same email and phone.</p>
+        <div class="section-banner section-banner--emerald">
+          <div class="section-banner-copy">
+            <h2 id="wardens-heading">Warden management</h2>
+            <p>Add a warden record first. They can create their password by registering with the same email and phone.</p>
+          </div>
+          <div class="section-banner-media" aria-hidden="true">
+            <img src="/images/warden-campus.jpg" alt="">
+          </div>
+        </div>
         <form id="add-warden-form" class="compact-form">
           <h3>Add a warden</h3>
           <div class="field"><label for="warden-name">Name</label><input id="warden-name" name="name" maxlength="100" required></div>
@@ -49,8 +124,15 @@
       </section>
 
       <section id="students-section" class="dashboard-section" aria-labelledby="students-heading" hidden>
-        <h2 id="students-heading">Student management</h2>
-        <p class="muted">Add each student with an available room. They can create a password later using the register number and phone on this record.</p>
+        <div class="section-banner section-banner--violet">
+          <div class="section-banner-copy">
+            <h2 id="students-heading">Student management</h2>
+            <p>Add each student with an available room. They can create a password later using the register number and phone on this record.</p>
+          </div>
+          <div class="section-banner-media" aria-hidden="true">
+            <img src="/images/student-life.jpg" alt="">
+          </div>
+        </div>
         <form id="add-student-form" class="compact-form">
           <h3>Add a student to the hostel list</h3>
           <div class="field"><label for="student-register">Register number</label><input id="student-register" name="register_number" maxlength="20" required></div>
@@ -71,7 +153,15 @@
       </section>
 
       <section id="attendance-section" class="dashboard-section" aria-labelledby="attendance-heading" hidden>
-        <h2 id="attendance-heading">Attendance monitoring</h2>
+        <div class="section-banner section-banner--blue">
+          <div class="section-banner-copy">
+            <h2 id="attendance-heading">Attendance monitoring</h2>
+            <p>Inspect recent daily check-ins, room blocks, GPS verification status, and warden sign-offs.</p>
+          </div>
+          <div class="section-banner-media" aria-hidden="true">
+            <img src="/images/attendance-lobby.jpg" alt="">
+          </div>
+        </div>
         <form id="attendance-filter" class="inline-form">
           <div class="field"><label for="attendance-date">Date</label><input id="attendance-date" name="date" type="date"></div>
           <button class="primary-button" type="submit">Filter</button>
@@ -81,7 +171,15 @@
       </section>
 
       <section id="complaints-section" class="dashboard-section" aria-labelledby="complaints-heading" hidden>
-        <h2 id="complaints-heading">Complaint monitoring</h2>
+        <div class="section-banner section-banner--amber">
+          <div class="section-banner-copy">
+            <h2 id="complaints-heading">Complaint monitoring</h2>
+            <p>Track open and resolved hostel complaints across categories with live result counts.</p>
+          </div>
+          <div class="section-banner-media" aria-hidden="true">
+            <img src="/images/hero-hostel.jpg" alt="">
+          </div>
+        </div>
         <form id="complaint-filter" class="inline-form">
           <div class="field">
             <label for="complaint-status">Status</label>
@@ -98,7 +196,15 @@
       </section>
 
       <section id="food-reviews-section" class="dashboard-section" aria-labelledby="food-heading" hidden>
-        <h2 id="food-heading">Food review monitoring</h2>
+        <div class="section-banner section-banner--amber">
+          <div class="section-banner-copy">
+            <h2 id="food-heading">Food review monitoring</h2>
+            <p>Monitor canteen feedback by meal type and date to maintain dining quality.</p>
+          </div>
+          <div class="section-banner-media" aria-hidden="true">
+            <img src="/images/dining-canteen.jpg" alt="">
+          </div>
+        </div>
         <form id="food-filter" class="inline-form">
           <div class="field">
             <label for="food-meal-filter">Meal</label>
@@ -111,7 +217,15 @@
       </section>
 
       <section id="leaves-section" class="dashboard-section" aria-labelledby="leaves-heading" hidden>
-        <h2 id="leaves-heading">Leave request monitoring</h2>
+        <div class="section-banner section-banner--blue">
+          <div class="section-banner-copy">
+            <h2 id="leaves-heading">Leave request monitoring</h2>
+            <p>Filter leave requests by approval status and inspect student travel details across the hostel.</p>
+          </div>
+          <div class="section-banner-media" aria-hidden="true">
+            <img src="/images/admin-campus.jpg" alt="">
+          </div>
+        </div>
         <form id="leave-filter" class="inline-form">
           <div class="field">
             <label for="leave-status-filter">Status</label>

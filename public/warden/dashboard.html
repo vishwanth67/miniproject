@@ -9,36 +9,117 @@
   <body class="dashboard-body" data-alert-role="warden" data-dashboard-role="warden">
     <main class="dashboard">
       <header class="dashboard-header">
-        <div>
+        <div class="dashboard-header-content">
           <p class="eyebrow warden-eyebrow">Smart Hostel Management</p>
           <h1>Warden Dashboard</h1>
           <p id="welcome" class="muted">Loading your profile...</p>
+          <div class="header-actions">
+            <span class="header-chip">Rooms, QR &amp; Approvals</span>
+            <button id="logout" class="secondary-button" type="button">Log out</button>
+          </div>
         </div>
-        <button id="logout" class="secondary-button" type="button">Log out</button>
+        <div class="dashboard-header-media" aria-hidden="true">
+          <img src="/images/warden-campus.jpg" alt="">
+          <span>Organized residence blocks</span>
+        </div>
       </header>
 
       <nav class="student-nav" aria-label="Warden features">
-        <button type="button" data-section="warden-profile" aria-current="page">My profile</button>
-        <button type="button" data-section="rooms-section">Rooms</button>
-        <button type="button" data-section="students-section">Students</button>
-        <button type="button" data-section="attendance-section">Attendance</button>
-        <button type="button" data-section="qr-section">Generate QR</button>
-        <button type="button" data-section="complaints-section">Complaints</button>
-        <button type="button" data-section="ratings-section">Ratings</button>
-        <button type="button" data-section="food-reviews-section">Food reviews</button>
-        <button type="button" data-section="leaves-section">Leave requests</button>
+        <button type="button" data-section="warden-profile" aria-current="page">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="8" r="3.5"></circle><path d="M5 20a7 7 0 0 1 14 0"></path></svg>
+          My profile
+        </button>
+        <button type="button" data-section="rooms-section">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"></path></svg>
+          Rooms
+        </button>
+        <button type="button" data-section="students-section">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="9" cy="8" r="3"></circle><path d="M3 20a6 6 0 0 1 12 0M16 6a2.5 2.5 0 0 1 0 5M17 14a4.5 4.5 0 0 1 4 4.5V20"></path></svg>
+          Students
+        </button>
+        <button type="button" data-section="attendance-section">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
+          Attendance
+        </button>
+        <button type="button" data-section="qr-section">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect><path d="M14 14h3v3h-3zm4 4h3v3h-3zm0-4h3"></path></svg>
+          Generate QR
+        </button>
+        <button type="button" data-section="complaints-section">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 9v4m0 4h.01M10.3 3.9 2.2 18a2 2 0 0 0 1.7 3h16.2a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"></path></svg>
+          Complaints
+        </button>
+        <button type="button" data-section="ratings-section">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1L12 16.9 6.6 19.8l1-6.1-4.4-4.3 6.1-.9z"></path></svg>
+          Ratings
+        </button>
+        <button type="button" data-section="food-reviews-section">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 3v7a3 3 0 0 0 6 0V3M7 10v11M16 3c0 3 2 5 2 8v10M16 3c2 0 4 2.5 4 6s-2 4-2 4"></path></svg>
+          Food reviews
+        </button>
+        <button type="button" data-section="leaves-section">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M16 3v4M8 3v4M3 10h18"></path></svg>
+          Leave requests
+        </button>
       </nav>
 
       <p class="banner" id="page-message" role="status" aria-live="polite"></p>
 
       <section id="warden-profile" class="dashboard-section" aria-labelledby="profile-heading">
-        <h2 id="profile-heading">My profile</h2>
-        <div id="profile-details" class="profile-grid"></div>
+        <div class="section-split">
+          <div>
+            <h2 id="profile-heading">My profile</h2>
+            <p class="muted">Manage daily hostel operations, verify check-ins, handle student requests, and print permanent QR codes.</p>
+            <div id="profile-details" class="profile-grid"></div>
+
+            <div class="quick-actions-grid" aria-label="Quick operations">
+              <button type="button" class="quick-action-tile tile--emerald" data-section="rooms-section">
+                <strong>Manage Rooms</strong>
+                <span>Check occupancy, add or edit room blocks</span>
+              </button>
+              <button type="button" class="quick-action-tile tile--teal" data-section="qr-section">
+                <strong>Download QR Codes</strong>
+                <span>Print entrance &amp; canteen QR posters</span>
+              </button>
+              <button type="button" class="quick-action-tile tile--coral" data-section="complaints-section">
+                <strong>Handle Complaints</strong>
+                <span>Move issues to In Progress or Resolved</span>
+              </button>
+              <button type="button" class="quick-action-tile tile--blue" data-section="leaves-section">
+                <strong>Approve Leaves</strong>
+                <span>Review pending student travel requests</span>
+              </button>
+            </div>
+          </div>
+
+          <aside class="visual-card visual-card--emerald">
+            <div class="visual-card-media">
+              <img src="/images/warden-campus.jpg" alt="Sunlit hostel corridor overlooking a green courtyard">
+              <span class="visual-card-tag">Warden Hub</span>
+            </div>
+            <div class="visual-card-body">
+              <h3>Smooth daily operations</h3>
+              <p>Everything stays synchronized — moving a student automatically recalculates occupancy and room status.</p>
+              <ul class="tip-list">
+                <li><span class="tip-dot tip-dot--emerald" aria-hidden="true"></span>Verify attendance check-ins by date and location</li>
+                <li><span class="tip-dot tip-dot--amber" aria-hidden="true"></span>Download permanent QR codes once for printing</li>
+                <li><span class="tip-dot tip-dot--blue" aria-hidden="true"></span>Live alerts poll every 20 seconds for new items</li>
+              </ul>
+            </div>
+          </aside>
+        </div>
       </section>
 
       <section id="rooms-section" class="dashboard-section" aria-labelledby="rooms-heading" hidden>
-        <h2 id="rooms-heading">Room management</h2>
-        <p class="muted">Add rooms or update room details and capacity. Rooms with assigned students cannot be deleted.</p>
+        <div class="section-banner section-banner--emerald">
+          <div class="section-banner-copy">
+            <h2 id="rooms-heading">Room management</h2>
+            <p>Add rooms or update capacity and availability. Rooms with assigned students cannot be deleted.</p>
+          </div>
+          <div class="section-banner-media" aria-hidden="true">
+            <img src="/images/hero-hostel.jpg" alt="">
+          </div>
+        </div>
         <form id="room-form" class="compact-form">
           <h3>Add a room</h3>
           <div class="field"><label for="new-room-number">Room number</label><input id="new-room-number" name="room_number" maxlength="10" required></div>
@@ -55,13 +136,28 @@
       </section>
 
       <section id="students-section" class="dashboard-section" aria-labelledby="students-heading" hidden>
-        <h2 id="students-heading">Student details and activity</h2>
+        <div class="section-banner section-banner--violet">
+          <div class="section-banner-copy">
+            <h2 id="students-heading">Student details and activity</h2>
+            <p>Update student profiles, reassign rooms safely, and inspect attendance, complaint, and leave summaries.</p>
+          </div>
+          <div class="section-banner-media" aria-hidden="true">
+            <img src="/images/student-life.jpg" alt="">
+          </div>
+        </div>
         <div id="student-list" class="record-list"></div>
       </section>
 
       <section id="attendance-section" class="dashboard-section" aria-labelledby="attendance-heading" hidden>
-        <h2 id="attendance-heading">Attendance verification</h2>
-        <p class="muted">Choose a date to review student check-ins. Verify each record after checking its location details.</p>
+        <div class="section-banner section-banner--blue">
+          <div class="section-banner-copy">
+            <h2 id="attendance-heading">Attendance verification</h2>
+            <p>Choose a date to review student check-ins and verify each record after checking its location status.</p>
+          </div>
+          <div class="section-banner-media" aria-hidden="true">
+            <img src="/images/attendance-lobby.jpg" alt="">
+          </div>
+        </div>
         <form id="attendance-filter" class="inline-form">
           <div class="field"><label for="attendance-date">Date</label><input id="attendance-date" name="date" type="date" required></div>
           <button class="primary-button" type="submit">Load attendance</button>
@@ -70,34 +166,72 @@
       </section>
 
       <section id="qr-section" class="dashboard-section" aria-labelledby="qr-heading" hidden>
-        <h2 id="qr-heading">Permanent hostel QR codes</h2>
-        <p class="muted">Download and print each code once. Place the attendance code at the hostel entrance and the food code in the canteen.</p>
-        <p class="muted">Students must open the app using an address their phones can reach. If you use localhost, set APP_BASE_URL in .env to your computer's network address or the deployed website address.</p>
+        <div class="section-banner section-banner--emerald">
+          <div class="section-banner-copy">
+            <h2 id="qr-heading">Permanent hostel QR codes</h2>
+            <p>Download and print each code once. Place the attendance code at the hostel entrance and the food code in the canteen.</p>
+          </div>
+          <div class="section-banner-media" aria-hidden="true">
+            <img src="/images/attendance-lobby.jpg" alt="">
+          </div>
+        </div>
+        <p class="muted">Students must open the app using an address their phones can reach. If you use localhost, set APP_BASE_URL in .env to your computer's network address or deployed website.</p>
         <p id="qr-base-url" class="filter-result"></p>
         <div id="qr-result" class="record-list qr-result" aria-live="polite"></div>
       </section>
 
       <section id="complaints-section" class="dashboard-section" aria-labelledby="complaints-heading" hidden>
-        <div class="section-title-row">
-          <h2 id="complaints-heading">Complaint handling</h2>
-          <button class="secondary-button" id="refresh-complaints" type="button">Refresh</button>
+        <div class="section-banner section-banner--amber">
+          <div class="section-banner-copy">
+            <h2 id="complaints-heading">Complaint handling</h2>
+            <p>Review reported hostel issues, inspect attached photos, and update status through resolution.</p>
+            <div style="margin-top: 0.75rem;">
+              <button class="secondary-button" id="refresh-complaints" type="button">Refresh</button>
+            </div>
+          </div>
+          <div class="section-banner-media" aria-hidden="true">
+            <img src="/images/warden-campus.jpg" alt="">
+          </div>
         </div>
         <div id="warden-complaint-list" class="record-list"></div>
       </section>
 
       <section id="ratings-section" class="dashboard-section" aria-labelledby="ratings-heading" hidden>
-        <h2 id="ratings-heading">Complaint ratings</h2>
+        <div class="section-banner section-banner--violet">
+          <div class="section-banner-copy">
+            <h2 id="ratings-heading">Complaint ratings</h2>
+            <p>See student satisfaction scores and feedback submitted after complaints are resolved.</p>
+          </div>
+          <div class="section-banner-media" aria-hidden="true">
+            <img src="/images/student-life.jpg" alt="">
+          </div>
+        </div>
         <div id="rating-list" class="record-list"></div>
       </section>
 
       <section id="food-reviews-section" class="dashboard-section" aria-labelledby="food-heading" hidden>
-        <h2 id="food-heading">Food reviews</h2>
+        <div class="section-banner section-banner--amber">
+          <div class="section-banner-copy">
+            <h2 id="food-heading">Food reviews</h2>
+            <p>Monitor meal ratings from the hostel canteen and verify student submissions.</p>
+          </div>
+          <div class="section-banner-media" aria-hidden="true">
+            <img src="/images/dining-canteen.jpg" alt="">
+          </div>
+        </div>
         <div id="warden-food-list" class="record-list"></div>
       </section>
 
       <section id="leaves-section" class="dashboard-section" aria-labelledby="leaves-heading" hidden>
-        <h2 id="leaves-heading">Leave requests</h2>
-        <p class="muted">Review each student's reason and schedule, then approve or reject pending requests.</p>
+        <div class="section-banner section-banner--blue">
+          <div class="section-banner-copy">
+            <h2 id="leaves-heading">Leave requests</h2>
+            <p>Review each student's reason and schedule, then approve or reject pending requests with optional remarks.</p>
+          </div>
+          <div class="section-banner-media" aria-hidden="true">
+            <img src="/images/admin-campus.jpg" alt="">
+          </div>
+        </div>
         <div id="warden-leave-list" class="record-list"></div>
       </section>
     </main>

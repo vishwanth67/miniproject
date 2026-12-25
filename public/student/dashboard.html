@@ -9,156 +9,328 @@
   <body class="dashboard-body" data-alert-role="student" data-dashboard-role="student">
     <main class="dashboard">
       <header class="dashboard-header">
-        <div>
+        <div class="dashboard-header-content">
           <p class="eyebrow">Smart Hostel Management</p>
           <h1>Student Dashboard</h1>
           <p id="welcome" class="muted">Loading your profile...</p>
+          <div class="header-actions">
+            <span class="header-chip">Daily Check-in &amp; Meals</span>
+            <button id="logout" class="secondary-button" type="button">Log out</button>
+          </div>
         </div>
-        <button id="logout" class="secondary-button" type="button">Log out</button>
+        <div class="dashboard-header-media" aria-hidden="true">
+          <img src="/images/student-life.jpg" alt="">
+          <span>Your sunlit campus home</span>
+        </div>
       </header>
 
       <nav class="student-nav" aria-label="Student features">
-        <button type="button" data-section="profile-section" aria-current="page">My profile</button>
-        <button type="button" data-section="complaint-section">Raise a complaint</button>
-        <button type="button" data-section="attendance-section">Mark attendance</button>
-        <button type="button" data-section="food-section">Review food</button>
-        <button type="button" data-section="leave-section">Apply for leave</button>
-        <button type="button" data-section="complaint-status-section">Complaint status</button>
-        <button type="button" data-section="leave-status-section">Leave status</button>
+        <button type="button" data-section="profile-section" aria-current="page">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="8" r="3.5"></circle><path d="M5 20a7 7 0 0 1 14 0"></path></svg>
+          My profile
+        </button>
+        <button type="button" data-section="complaint-section">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 9v4m0 4h.01M10.3 3.9 2.2 18a2 2 0 0 0 1.7 3h16.2a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"></path></svg>
+          Raise a complaint
+        </button>
+        <button type="button" data-section="attendance-section">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect><path d="M14 14h3v3h-3zm4 4h3v3h-3zm0-4h3"></path></svg>
+          Mark attendance
+        </button>
+        <button type="button" data-section="food-section">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 3v7a3 3 0 0 0 6 0V3M7 10v11M16 3c0 3 2 5 2 8v10M16 3c2 0 4 2.5 4 6s-2 4-2 4"></path></svg>
+          Review food
+        </button>
+        <button type="button" data-section="leave-section">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M16 3v4M8 3v4M3 10h18"></path></svg>
+          Apply for leave
+        </button>
+        <button type="button" data-section="complaint-status-section">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
+          Complaint status
+        </button>
+        <button type="button" data-section="leave-status-section">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>
+          Leave status
+        </button>
       </nav>
 
       <p class="banner" id="page-message" role="status" aria-live="polite"></p>
 
       <section id="profile-section" class="dashboard-section" aria-labelledby="profile-heading">
-        <h2 id="profile-heading">My profile</h2>
-        <p class="muted">Use the menu above to submit requests and check their latest status.</p>
-        <dl id="profile-details" class="profile-grid">
-          <div><dt>Profile</dt><dd>Loading...</dd></div>
-        </dl>
+        <div class="section-split">
+          <div>
+            <h2 id="profile-heading">My profile</h2>
+            <p class="muted">Everything about your hostel stay, room assignment, and quick daily shortcuts in one place.</p>
+            <dl id="profile-details" class="profile-grid">
+              <div><dt>Profile</dt><dd>Loading...</dd></div>
+            </dl>
+
+            <div class="quick-actions-grid" aria-label="Quick actions">
+              <button type="button" class="quick-action-tile tile--violet" data-section="attendance-section">
+                <strong>Mark Attendance</strong>
+                <span>Scan the entrance QR and confirm with GPS</span>
+              </button>
+              <button type="button" class="quick-action-tile tile--coral" data-section="food-section">
+                <strong>Review Today's Food</strong>
+                <span>Rate breakfast, lunch, or dinner meals</span>
+              </button>
+              <button type="button" class="quick-action-tile tile--pink" data-section="complaint-section">
+                <strong>Raise a Complaint</strong>
+                <span>Report room, water, or electrical issues</span>
+              </button>
+              <button type="button" class="quick-action-tile tile--teal" data-section="leave-section">
+                <strong>Apply for Leave</strong>
+                <span>Submit travel dates for quick approval</span>
+              </button>
+            </div>
+          </div>
+
+          <aside class="visual-card visual-card--violet">
+            <div class="visual-card-media">
+              <img src="/images/student-life.jpg" alt="Modern sunlit student hostel room and study lounge">
+              <span class="visual-card-tag">Student Space</span>
+            </div>
+            <div class="visual-card-body">
+              <h3>Make the most of hostel life</h3>
+              <p>Keep up with daily check-ins, share feedback on canteen meals, and get notified the moment a warden updates your requests.</p>
+              <ul class="tip-list">
+                <li><span class="tip-dot tip-dot--violet" aria-hidden="true"></span>Attendance opens once per day at the entrance QR</li>
+                <li><span class="tip-dot tip-dot--coral" aria-hidden="true"></span>Meals unlock at 7:30 AM, 12:30 PM &amp; 7:30 PM</li>
+                <li><span class="tip-dot tip-dot--emerald" aria-hidden="true"></span>Live alerts check for updates every 20 seconds</li>
+              </ul>
+            </div>
+          </aside>
+        </div>
       </section>
 
       <section id="complaint-section" class="dashboard-section" aria-labelledby="complaint-heading" hidden>
         <h2 id="complaint-heading">Raise a complaint</h2>
-        <p class="muted">Describe the issue clearly. Attach an optional image (up to 2 MB).</p>
-        <form id="complaint-form">
-          <div class="field">
-            <label for="complaint-category">Category</label>
-            <select id="complaint-category" name="category" required>
-              <option value="">Choose category</option>
-              <option>Room</option><option>Water</option><option>Electricity</option>
-              <option>Cleanliness</option><option>Other</option>
-            </select>
+        <p class="muted">Describe the issue clearly. Attach an optional image (up to 2 MB) to help the warden resolve it faster.</p>
+        <div class="section-split">
+          <div class="form-panel">
+            <form id="complaint-form">
+              <div class="field">
+                <label for="complaint-category">Category</label>
+                <select id="complaint-category" name="category" required>
+                  <option value="">Choose category</option>
+                  <option>Room</option><option>Water</option><option>Electricity</option>
+                  <option>Cleanliness</option><option>Other</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="complaint-description">Description</label>
+                <textarea id="complaint-description" name="description" rows="5" maxlength="5000" required></textarea>
+              </div>
+              <div class="field">
+                <label for="complaint-image">Image (optional)</label>
+                <input id="complaint-image" name="image" type="file" accept="image/jpeg,image/png,image/gif,image/webp">
+              </div>
+              <button class="primary-button" type="submit">Submit complaint</button>
+            </form>
           </div>
-          <div class="field">
-            <label for="complaint-description">Description</label>
-            <textarea id="complaint-description" name="description" rows="5" maxlength="5000" required></textarea>
-          </div>
-          <div class="field">
-            <label for="complaint-image">Image (optional)</label>
-            <input id="complaint-image" name="image" type="file" accept="image/jpeg,image/png,image/gif,image/webp">
-          </div>
-          <button class="primary-button" type="submit">Submit complaint</button>
-        </form>
+
+          <aside class="visual-card visual-card--rose">
+            <div class="visual-card-media">
+              <img src="/images/warden-campus.jpg" alt="Clean sunlit hostel block corridor opening onto a courtyard">
+              <span class="visual-card-tag">Quick Resolution</span>
+            </div>
+            <div class="visual-card-body">
+              <h3>Tips for faster support</h3>
+              <p>Clear details help the maintenance and warden team prioritize and solve your request quickly.</p>
+              <ul class="tip-list">
+                <li><span class="tip-dot tip-dot--pink" aria-hidden="true"></span>Mention your room area or fixture clearly</li>
+                <li><span class="tip-dot tip-dot--amber" aria-hidden="true"></span>Upload JPG, PNG, GIF, or WebP up to 2 MB</li>
+                <li><span class="tip-dot tip-dot--violet" aria-hidden="true"></span>Rate the resolution once marked Resolved</li>
+              </ul>
+            </div>
+          </aside>
+        </div>
       </section>
 
       <section id="attendance-section" class="dashboard-section" aria-labelledby="attendance-heading" hidden>
         <h2 id="attendance-heading">Mark attendance</h2>
-        <p class="muted">Scan the attendance QR at your hostel entrance, then confirm your check-in. Allow location access when your browser asks.</p>
-        <p class="muted">Attendance can be marked once per day. Location access requires HTTPS, except when testing on localhost.</p>
-        <div class="qr-entry">
-          <button id="attendance-scan-button" class="secondary-button" type="button">Scan attendance QR</button>
-          <div id="attendance-scanner" class="qr-reader" hidden>
-            <video id="attendance-video" playsinline muted></video>
-            <label for="attendance-qr-image">Or scan a photo of the QR code</label>
-            <input id="attendance-qr-image" type="file" accept="image/*" capture="environment">
-            <button id="attendance-scan-stop" class="link-button" type="button">Close scanner</button>
+        <p class="muted">Scan the attendance QR at your hostel entrance, then confirm your check-in with location access enabled.</p>
+        <div class="section-split">
+          <div class="form-panel">
+            <p class="muted">Attendance can be marked once per day. Location access requires HTTPS, except when testing on localhost.</p>
+            <div class="qr-entry">
+              <button id="attendance-scan-button" class="secondary-button" type="button">Scan attendance QR</button>
+              <div id="attendance-scanner" class="qr-reader" hidden>
+                <video id="attendance-video" playsinline muted></video>
+                <label for="attendance-qr-image">Or scan a photo of the QR code</label>
+                <input id="attendance-qr-image" type="file" accept="image/*" capture="environment">
+                <button id="attendance-scan-stop" class="link-button" type="button">Close scanner</button>
+              </div>
+              <p id="attendance-scan-status" class="inline-message" role="status" aria-live="polite"></p>
+            </div>
+            <button id="mark-attendance" class="primary-button" type="button" disabled>Mark my attendance</button>
+            <p id="attendance-message" class="inline-message" role="status" aria-live="polite"></p>
           </div>
-          <p id="attendance-scan-status" class="inline-message" role="status" aria-live="polite"></p>
+
+          <aside class="visual-card visual-card--blue">
+            <div class="visual-card-media">
+              <img src="/images/attendance-lobby.jpg" alt="Modern sunlit hostel entrance lobby with student checking in">
+              <span class="visual-card-tag">Entrance Check-in</span>
+            </div>
+            <div class="visual-card-body">
+              <h3>3-step daily attendance</h3>
+              <p>Fast, location-verified check-in right from the hostel entrance desk.</p>
+              <ul class="tip-list">
+                <li><span class="tip-dot tip-dot--blue" aria-hidden="true"></span>1. Scan the printed QR code or upload its photo</li>
+                <li><span class="tip-dot tip-dot--emerald" aria-hidden="true"></span>2. Allow GPS location permission in your browser</li>
+                <li><span class="tip-dot tip-dot--violet" aria-hidden="true"></span>3. Tap "Mark my attendance" to confirm today</li>
+              </ul>
+            </div>
+          </aside>
         </div>
-        <button id="mark-attendance" class="primary-button" type="button" disabled>Mark my attendance</button>
-        <p id="attendance-message" class="inline-message" role="status" aria-live="polite"></p>
       </section>
 
       <section id="food-section" class="dashboard-section" aria-labelledby="food-heading" hidden>
         <h2 id="food-heading">Review food</h2>
         <p class="muted">Scan the canteen QR to unlock today's food reviews. Choices follow hostel server time and reset each day.</p>
-        <p class="muted">Breakfast opens at 7:30 AM, lunch at 12:30 PM, and dinner at 7:30 PM. Earlier meals remain available for the rest of that day.</p>
-        <div class="qr-entry">
-          <button id="food-scan-button" class="secondary-button" type="button">Scan canteen QR</button>
-          <div id="food-scanner" class="qr-reader" hidden>
-            <video id="food-video" playsinline muted></video>
-            <label for="food-qr-image">Or scan a photo of the QR code</label>
-            <input id="food-qr-image" type="file" accept="image/*" capture="environment">
-            <button id="food-scan-stop" class="link-button" type="button">Close scanner</button>
+        <div class="section-split">
+          <div class="form-panel">
+            <div class="qr-entry">
+              <button id="food-scan-button" class="secondary-button" type="button">Scan canteen QR</button>
+              <div id="food-scanner" class="qr-reader" hidden>
+                <video id="food-video" playsinline muted></video>
+                <label for="food-qr-image">Or scan a photo of the QR code</label>
+                <input id="food-qr-image" type="file" accept="image/*" capture="environment">
+                <button id="food-scan-stop" class="link-button" type="button">Close scanner</button>
+              </div>
+              <p id="food-scan-status" class="inline-message" role="status" aria-live="polite"></p>
+            </div>
+            <p id="food-review-date" class="filter-result" aria-live="polite"></p>
+            <div id="food-meal-options" class="record-list"></div>
+            <form id="food-form" hidden>
+              <input id="food-meal-type" name="meal_type" type="hidden">
+              <input id="food-qr-token" name="qrToken" type="hidden">
+              <p id="food-meal" class="muted"></p>
+              <div class="field">
+                <label for="food-item">Food item</label>
+                <input id="food-item" name="food_item" maxlength="100" required>
+              </div>
+              <div class="field">
+                <label for="food-rating">Rating</label>
+                <select id="food-rating" name="rating" required>
+                  <option value="">Choose rating</option>
+                  <option value="1">1 - Poor</option><option value="2">2 - Fair</option>
+                  <option value="3">3 - Good</option><option value="4">4 - Very good</option>
+                  <option value="5">5 - Excellent</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="food-comments">Comments (optional)</label>
+                <textarea id="food-comments" name="comments" rows="3" maxlength="2000"></textarea>
+              </div>
+              <button class="primary-button" type="submit">Submit food review</button>
+              <button id="cancel-food-review" class="secondary-button" type="button">Choose another meal</button>
+            </form>
           </div>
-          <p id="food-scan-status" class="inline-message" role="status" aria-live="polite"></p>
+
+          <aside class="visual-card visual-card--amber">
+            <div class="visual-card-media">
+              <img src="/images/dining-canteen.jpg" alt="Colorful fresh Indian meal spread at the hostel dining hall">
+              <span class="visual-card-tag">Hostel Canteen</span>
+            </div>
+            <div class="visual-card-body">
+              <h3>Daily meal schedule</h3>
+              <p>Earlier meals stay open for the rest of the day until midnight reset.</p>
+              <div class="schedule-pills">
+                <div class="schedule-pill schedule-pill--breakfast">
+                  <strong>Breakfast</strong>
+                  <span>Opens 7:30 AM</span>
+                </div>
+                <div class="schedule-pill schedule-pill--lunch">
+                  <strong>Lunch</strong>
+                  <span>Opens 12:30 PM</span>
+                </div>
+                <div class="schedule-pill schedule-pill--dinner">
+                  <strong>Dinner</strong>
+                  <span>Opens 7:30 PM</span>
+                </div>
+              </div>
+            </div>
+          </aside>
         </div>
-        <p id="food-review-date" class="filter-result" aria-live="polite"></p>
-        <div id="food-meal-options" class="record-list"></div>
-        <form id="food-form" hidden>
-          <input id="food-meal-type" name="meal_type" type="hidden">
-          <input id="food-qr-token" name="qrToken" type="hidden">
-          <p id="food-meal" class="muted"></p>
-          <div class="field">
-            <label for="food-item">Food item</label>
-            <input id="food-item" name="food_item" maxlength="100" required>
-          </div>
-          <div class="field">
-            <label for="food-rating">Rating</label>
-            <select id="food-rating" name="rating" required>
-              <option value="">Choose rating</option>
-              <option value="1">1 - Poor</option><option value="2">2 - Fair</option>
-              <option value="3">3 - Good</option><option value="4">4 - Very good</option>
-              <option value="5">5 - Excellent</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="food-comments">Comments (optional)</label>
-            <textarea id="food-comments" name="comments" rows="3" maxlength="2000"></textarea>
-          </div>
-          <button class="primary-button" type="submit">Submit food review</button>
-          <button id="cancel-food-review" class="secondary-button" type="button">Choose another meal</button>
-        </form>
-        <h3>My food reviews</h3>
+
+        <h3 style="margin-top: 1.5rem;">My food reviews</h3>
         <div id="food-review-list" class="record-list"></div>
       </section>
 
       <section id="leave-section" class="dashboard-section" aria-labelledby="leave-heading" hidden>
         <h2 id="leave-heading">Apply for leave</h2>
-        <p class="muted">Enter where you are going and when you expect to leave and return. You can track the decision under Leave status.</p>
-        <form id="leave-form">
-          <div class="field">
-            <label for="leave-reason">Reason</label>
-            <textarea id="leave-reason" name="reason" rows="4" maxlength="255" required></textarea>
+        <p class="muted">Enter where you are going and when you expect to leave and return. Track the decision under Leave status.</p>
+        <div class="section-split">
+          <div class="form-panel">
+            <form id="leave-form">
+              <div class="field">
+                <label for="leave-reason">Reason</label>
+                <textarea id="leave-reason" name="reason" rows="4" maxlength="255" required></textarea>
+              </div>
+              <div class="field">
+                <label for="leave-destination">Destination</label>
+                <input id="leave-destination" name="destination" maxlength="120" required>
+              </div>
+              <div class="field">
+                <label for="leave-departure">Departure</label>
+                <input id="leave-departure" name="departure_time" type="datetime-local" required>
+              </div>
+              <div class="field">
+                <label for="leave-return">Expected return</label>
+                <input id="leave-return" name="expected_return" type="datetime-local" required>
+              </div>
+              <button class="primary-button" type="submit">Submit leave request</button>
+            </form>
           </div>
-          <div class="field">
-            <label for="leave-destination">Destination</label>
-            <input id="leave-destination" name="destination" maxlength="120" required>
-          </div>
-          <div class="field">
-            <label for="leave-departure">Departure</label>
-            <input id="leave-departure" name="departure_time" type="datetime-local" required>
-          </div>
-          <div class="field">
-            <label for="leave-return">Expected return</label>
-            <input id="leave-return" name="expected_return" type="datetime-local" required>
-          </div>
-          <button class="primary-button" type="submit">Submit leave request</button>
-        </form>
+
+          <aside class="visual-card visual-card--emerald">
+            <div class="visual-card-media">
+              <img src="/images/hero-hostel.jpg" alt="Sunlit university hostel campus walkway and gardens">
+              <span class="visual-card-tag">Travel Pass</span>
+            </div>
+            <div class="visual-card-body">
+              <h3>Before submitting your leave</h3>
+              <p>Make sure your schedule is accurate so your warden can approve your request smoothly.</p>
+              <ul class="tip-list">
+                <li><span class="tip-dot tip-dot--emerald" aria-hidden="true"></span>Expected return must be after departure time</li>
+                <li><span class="tip-dot tip-dot--blue" aria-hidden="true"></span>Provide a clear destination and short reason</li>
+                <li><span class="tip-dot tip-dot--coral" aria-hidden="true"></span>You'll be alerted when approved or rejected</li>
+              </ul>
+            </div>
+          </aside>
+        </div>
       </section>
 
       <section id="complaint-status-section" class="dashboard-section" aria-labelledby="complaint-status-heading" hidden>
-        <div class="section-title-row">
-          <h2 id="complaint-status-heading">Complaint status</h2>
-          <button class="secondary-button" id="refresh-complaints" type="button">Refresh</button>
+        <div class="section-banner section-banner--violet">
+          <div class="section-banner-copy">
+            <h2 id="complaint-status-heading">Complaint status</h2>
+            <p>Check updates from your warden and rate resolved complaints to help improve hostel quality.</p>
+            <div style="margin-top: 0.75rem;">
+              <button class="secondary-button" id="refresh-complaints" type="button">Refresh</button>
+            </div>
+          </div>
+          <div class="section-banner-media" aria-hidden="true">
+            <img src="/images/warden-campus.jpg" alt="">
+          </div>
         </div>
         <div id="complaint-list" class="record-list"></div>
       </section>
 
       <section id="leave-status-section" class="dashboard-section" aria-labelledby="leave-status-heading" hidden>
-        <div class="section-title-row">
-          <h2 id="leave-status-heading">Leave status</h2>
-          <button class="secondary-button" id="refresh-leaves" type="button">Refresh</button>
+        <div class="section-banner section-banner--amber">
+          <div class="section-banner-copy">
+            <h2 id="leave-status-heading">Leave status</h2>
+            <p>View your submitted leave requests, travel dates, and warden approval remarks.</p>
+            <div style="margin-top: 0.75rem;">
+              <button class="secondary-button" id="refresh-leaves" type="button">Refresh</button>
+            </div>
+          </div>
+          <div class="section-banner-media" aria-hidden="true">
+            <img src="/images/hero-hostel.jpg" alt="">
+          </div>
         </div>
         <div id="leave-list" class="record-list"></div>
       </section>
